@@ -7,10 +7,30 @@ import { PaintDefs, Glow, Figure, Tree, Mountains, Embers, D20, rng } from './pa
  * scene can be replaced with a real painting by passing `image`
  * (e.g. from public/assets/scenes/<key>.webp).
  */
+/** Painted backgrounds supplied by the project owner (public/assets/scenes/<file>.webp and <file>-960.webp). */
+const SCENE_IMAGES: Record<string, string> = {
+  village: 'square', belltower: 'square', yard: 'alley',
+  inn: 'inn', room: 'corridor', letter: 'letter',
+  woods: 'woods', woods_voice: 'woods', glade: 'woods', oak: 'woods', sleepers: 'woods',
+  bridge: 'bridge', archive: 'archive', archive_gate: 'archive',
+};
+
 export function SceneArt({ scene, className, image, label }: { scene: string; className?: string; image?: string; label?: string }) {
   const raw = useId().replace(/[^a-zA-Z0-9]/g, '');
   const id = `s${raw}`;
+  const [failed, setFailed] = React.useState<string | null>(null);
+  const file = SCENE_IMAGES[scene];
   if (image) return <div className={`scene ${className ?? ''}`}><img src={image} alt={label ?? ''} /></div>;
+  if (file && failed !== file) {
+    const base = `./assets/scenes/${file}`;
+    return (
+      <div className={`scene painted ${className ?? ''}`}>
+        <img src={`${base}.webp`} srcSet={`${base}-960.webp 960w, ${base}.webp 1672w`} sizes={className?.includes('banner') ? '100vw' : '(max-width: 700px) 100vw, 900px'}
+          alt={label ?? `Painted scene: ${scene}`} decoding="async" onError={() => setFailed(file)} />
+        <div className="fog fog-a" /><div className="fog fog-b" />
+      </div>
+    );
+  }
   return (
     <div className={`scene ${className ?? ''}`} role="img" aria-label={label ?? `Painted scene: ${scene}`}>
       <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">

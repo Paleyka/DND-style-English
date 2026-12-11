@@ -790,3 +790,14 @@ html[data-motion='reduced'] .reveal { animation: none; }
 .die-btn.loose{background:#e8cfc8;border-style:dashed}
 .duel-total{font-size:1.3rem;font-weight:700}
 .duel-log{margin:.5rem 0;padding-left:1.1rem}
+
+/* Painted scene backgrounds */
+.scene.painted img { object-position: center 40%; animation: sceneDrift 60s ease-in-out infinite alternate; transform-origin: 50% 45%; }
+.scene.painted::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgba(8, 10, 16, .55) 100%), linear-gradient(transparent 65%, rgba(8, 10, 16, .35)); }
+.scene.painted .fog { opacity: .16; }
+.scene.painted .fog-b { opacity: .1; }
+@keyframes sceneDrift { from { transform: scale(1); } to { transform: scale(1.05); } }
+.reduce-motion .scene.painted img, .reduce-motion .scene.painted .fog { animation: none; }
+@media (prefers-reduced-motion: reduce) { .scene.painted img, .scene.painted .fog { animation: none; } }
+.banner.scene.painted img { object-position: center 22%; }
