@@ -26,7 +26,15 @@ export function NodeView() {
   const loc = adv.locations.find((l) => l.id === node.location);
   const chapter = adv.chapters.find((c) => c.number === node.chapter);
 
-  useEffect(() => { audio.setBed(bedForScene(node.scene)); audio.page(); }, [node.id, node.scene]);
+  const prevBed = React.useRef<string | null>(null);
+  useEffect(() => {
+    const bed = bedForScene(node.scene);
+    const indoor = (b: string | null) => b === 'inn' || b === 'archive';
+    if (prevBed.current !== null && indoor(bed) !== indoor(prevBed.current)) audio.play(indoor(bed) ? 'doorOpen' : 'doorClose') || audio.page();
+    else audio.page();
+    prevBed.current = bed;
+    audio.setBed(bed);
+  }, [node.id, node.scene]);
   useEffect(() => { document.getElementById('story-title')?.focus({ preventScroll: true }); }, [node.id]);
 
   const spec = specFor(node, stage.kind);

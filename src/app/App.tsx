@@ -35,7 +35,7 @@ export function App() {
   useEffect(() => { window.scrollTo?.(0, 0); }, [screen]);
 
   useEffect(() => {
-    const unlock = () => { audio.ensure(); audio.apply(useGame.getState().settings); audio.startMusic(); audio.resumeMusic(); };
+    const unlock = () => { audio.ensure(); audio.apply(useGame.getState().settings); audio.startMusic(); audio.resumeMusic(); audio.preloadSfx(); };
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };

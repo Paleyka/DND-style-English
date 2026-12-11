@@ -80,7 +80,7 @@ The game streams `public/assets/audio/bgm.mp3` in a loop under the scene, quietl
   - An unlimited-replays override for listening.
   - Keyboard focus styles, 44px touch targets, and a mobile layout with tabs at 400px wide.
 - **Audio:**
-  - Background music is an optional recording (`public/assets/audio/bgm.mp3`, see *Background music* below) with a synthesised fallback. Ambience and sound effects are synthesised in the browser with Web Audio. Sound is on by default, but nothing plays before the first click or key press.
+  - Background music is an optional recording (`public/assets/audio/bgm.mp3`, see *Background music* below) with a synthesised fallback. Everyday sound effects (page turns, doors, coins, items, gear, footsteps, the journal) are recordings from Kenney's **RPG Audio** pack (CC0, kenney.nl) in `public/assets/sfx`. Dice, bells and ambience are synthesised in the browser with Web Audio, and every recorded effect falls back to a synthesised one if its file is missing. Sound is on by default, but nothing plays before the first click or key press.
   - Dialogue uses the browser's speech synthesis, labelled as a synthetic voice.
   - Background audio is lowered during listening tasks, and each kind of sound has its own volume control.
 

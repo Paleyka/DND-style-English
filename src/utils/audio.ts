@@ -1,10 +1,12 @@
 import type { AudioLine, Settings } from '../types';
 
 /**
- * Audio engine. Everything here is synthesised in the browser with the Web
- * Audio API (no third-party recordings are shipped), so there are no licensing
- * issues. Replace with licensed recordings by dropping files into
- * public/assets/audio and pointing exercises' `audio.src` at them.
+ * Audio engine. Background music is an optional recording; everyday effects
+ * (pages, doors, coins, items, footsteps) are CC0 recordings from Kenney's
+ * "RPG Audio" pack in public/assets/sfx; dice, bells and ambience are
+ * synthesised in the browser with the Web Audio API. Recorded listening
+ * dialogue can be added by pointing an exercise's `audio.src` at a file in
+ * public/assets/audio.
  *
  * Spoken dialogue uses the browser's speech synthesis as a clearly labelled
  * TEMPORARY fallback — it is not professionally recorded audio.
@@ -13,7 +15,25 @@ const BGM_SRC = './assets/audio/bgm.mp3';
 /** Extra trim for the recorded track: with the Music slider at its default it plays quietly under the scene. */
 const BGM_LEVEL = 2.2;
 
-type Bed ='village' | 'inn' | 'woods' | 'river' | 'archive' | 'throne' | 'title';
+const SFX = {
+  page: ['bookFlip1', 'bookFlip2', 'bookFlip3'],
+  bookOpen: ['bookOpen'], bookClose: ['bookClose'],
+  doorOpen: ['doorOpen_1', 'doorOpen_2'], doorClose: ['doorClose_1', 'doorClose_2', 'doorClose_3', 'doorClose_4'],
+  coins: ['handleCoins', 'handleCoins2'],
+  pickup: ['handleSmallLeather', 'handleSmallLeather2'],
+  equip: ['clothBelt', 'clothBelt2'], unequip: ['beltHandle1', 'beltHandle2'],
+  rustle: ['cloth1', 'cloth2', 'cloth3', 'cloth4'],
+  brew: ['metalPot1', 'metalPot2', 'metalPot3'],
+  step: ['footstep00', 'footstep01', 'footstep02', 'footstep03', 'footstep04', 'footstep05', 'footstep06', 'footstep07', 'footstep08', 'footstep09'],
+} as const;
+export type SfxKind = keyof typeof SFX;
+/** Per-effect trim (files are peak-normalised to -3 dBFS). */
+const SFX_GAIN: Record<SfxKind, number> = {
+  page: 0.5, bookOpen: 0.55, bookClose: 0.5, doorOpen: 0.45, doorClose: 0.4, coins: 0.55, pickup: 0.5,
+  equip: 0.5, unequip: 0.45, rustle: 0.4, brew: 0.45, step: 0.35,
+};
+
+type Bed = 'village' | 'inn' | 'woods' | 'river' | 'archive' | 'throne' | 'title';
 
 class AudioEngine {
   ctx: AudioContext | null = null;
@@ -166,7 +186,56 @@ class AudioEngine {
     });
   }
 
+  // ── Recorded effects (Kenney "RPG Audio", CC0: public/assets/sfx) ──
+  private buffers = new Map<string, AudioBuffer | null>();
+  private loading = new Map<string, Promise<AudioBuffer | null>>();
+  private lastSfx = new Map<string, number>();
+
+  private load(name: string): Promise<AudioBuffer | null> {
+    const have = this.loading.get(name);
+    if (have) return have;
+    const p = (async () => {
+      try {
+        const res = await fetch(`./assets/sfx/${name}.mp3`);
+        if (!res.ok) throw new Error(String(res.status));
+        const buf = await this.ctx!.decodeAudioData(await res.arrayBuffer());
+        this.buffers.set(name, buf); return buf;
+      } catch { this.buffers.set(name, null); return null; }
+    })();
+    this.loading.set(name, p);
+    return p;
+  }
+
+  /** Fetch every effect once, after the first user gesture. */
+  preloadSfx() {
+    if (!this.ensure()) return;
+    for (const list of Object.values(SFX)) for (const n of list) void this.load(n);
+  }
+
+  /**
+   * Plays a random take of a recorded effect. Returns false if no recording
+   * is available (not loaded yet or missing), so the caller can synthesise.
+   */
+  play(kind: SfxKind, opts: { gain?: number; delay?: number } = {}): boolean {
+    if (!this.ensure()) return false;
+    const list = SFX[kind];
+    const now = this.ctx!.currentTime;
+    if (!opts.delay && now - (this.lastSfx.get(kind) ?? -1) < 0.08) return true; // avoid stacking the same sound
+    const ready = list.filter((n) => this.buffers.get(n));
+    if (!ready.length) { for (const n of list) void this.load(n); return false; }
+    this.lastSfx.set(kind, now);
+    const s = this.ctx!.createBufferSource(); s.buffer = this.buffers.get(ready[Math.floor(Math.random() * ready.length)]!)!;
+    s.playbackRate.value = 0.96 + Math.random() * 0.08;
+    const g = this.ctx!.createGain(); g.gain.value = (opts.gain ?? 1) * SFX_GAIN[kind];
+    s.connect(g); g.connect(this.sfx); s.start(now + (opts.delay ?? 0));
+    return true;
+  }
+
+  /** A few footsteps, for travelling. */
+  steps(n = 3) { for (let i = 0; i < n; i++) this.play('step', { delay: i * 0.38, gain: 0.8 }); }
+
   page() {
+    if (this.play('page')) return;
     if (!this.ensure()) return;
     const ctx = this.ctx!;
     const s = ctx.createBufferSource(); s.buffer = this.noiseBuffer(0.3, false);

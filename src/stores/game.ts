@@ -12,6 +12,7 @@ import { RECIPES } from '../content/items';
 import { rerollKept, rollD20, rollDice, rollExpr, type D20Roll } from '../engine/dice';
 import { makeSave, readStore, validateSave, writeStore, type Store } from '../engine/save';
 import { levelForXp } from '../engine/abilities';
+import { audio } from '../utils/audio';
 
 export type Screen = 'title' | 'intro' | 'select' | 'game' | 'ending' | 'report' | 'compendium' | 'howto' | 'settings' | 'teacher' | 'dice' | 'archive';
 export type Panel = null | 'sheet' | 'map' | 'journal' | 'inventory' | 'spellbook' | 'dice' | 'shop' | 'craft' | 'people';
@@ -185,6 +186,8 @@ export const useGame = create<GameStore>((set, get) => {
 
   const notify = (msgs: string[] | undefined, levelUp?: number) => {
     for (const m of msgs ?? []) get().toast(m, m.startsWith('-') || m.startsWith('Lost') || m.startsWith('Condition') ? 'bad' : 'good');
+    if (msgs?.some((m) => /^(\+\d+ gold|Found \d+ gold)/.test(m))) audio.play('coins');
+    if (msgs?.some((m) => /^(Gained|Found) (?!\d+ gold)/.test(m))) audio.play('pickup', { delay: 0.15 });
     if (levelUp) get().toast(`Level ${levelUp}! Max HP +4, MP +2.`, 'good');
   };
 
@@ -211,7 +214,14 @@ export const useGame = create<GameStore>((set, get) => {
     teacherUnlocked: false, chapterCard: null, lootReveal: null,
 
     go: (screen) => set({ screen, panel: null }),
-    openPanel: (panel) => set({ panel }),
+    openPanel: (panel) => {
+      const was = get().panel;
+      if (panel === 'journal' || panel === 'spellbook' || panel === 'people') audio.play('bookOpen');
+      else if (panel === 'inventory' || panel === 'shop' || panel === 'craft') audio.play('pickup');
+      else if (panel === 'map') audio.play('rustle');
+      else if (!panel && (was === 'journal' || was === 'spellbook' || was === 'people')) audio.play('bookClose');
+      set({ panel });
+    },
     toast: (text, tone = 'info') => {
       if (get().toasts.some((t) => t.text === text)) return;   // identical message already showing
       const id = toastId++;
@@ -286,11 +296,13 @@ export const useGame = create<GameStore>((set, get) => {
         if ((c.cost.mp ?? 0) > g.mp) { get().toast('Not enough MP.', 'bad'); return; }
         if (c.cost.items?.some((i) => (g!.inventory[i.id] ?? 0) < (i.qty ?? 1))) { get().toast('You do not have what that needs.', 'bad'); return; }
         g = apply(g, { gold: c.cost.gold ? -c.cost.gold : undefined, mp: c.cost.mp ? -c.cost.mp : undefined, removeItems: c.cost.items });
+        if (c.cost.gold) audio.play('coins');
       }
       g = apply(g, c.effects, `${node.id}:choice:${c.id}`);
       g = { ...g, decisions: [...g.decisions, { at: Date.now(), chapter: g.chapter, text: `${node.title}: ${c.label}` }] };
       if (c.route) {
         const h = travelHours(g, c.route.hours, DEFS);
+        audio.steps(3);
         g = { ...g, clock: g.clock + h, log: [...g.log, { at: Date.now(), kind: 'story', text: `Travelled for ${h} hour${h === 1 ? '' : 's'}.` }] };
         const table = c.route.encounters ? adventureOf(g).encounters?.[c.route.encounters] : undefined;
         const enc = table ? rollEncounter(g, table, get().teacher.encounterRate ?? 1) : undefined;
@@ -588,24 +600,25 @@ export const useGame = create<GameStore>((set, get) => {
       if (g.combat) { get().toast('You cannot change gear mid-fight.', 'bad'); return; }
       const r = equipItem(g, id, DEFS, slot);
       get().toast(r.message, r.ok ? 'good' : 'bad');
-      if (r.ok) setGame(r.state);
+      if (r.ok) { audio.play('equip'); setGame(r.state); }
     },
     unequip: (slot) => {
       const g = get().game; if (!g) return;
       if (g.combat) { get().toast('You cannot change gear mid-fight.', 'bad'); return; }
       const r = unequipItem(g, slot, DEFS);
       get().toast(r.message, r.ok ? 'info' : 'bad');
-      if (r.ok) setGame(r.state);
+      if (r.ok) { audio.play('unequip'); setGame(r.state); }
     },
     stashItem: (id, qty = 1) => { const g = get().game; if (!g) return; const r = toStash(g, id, qty, DEFS); get().toast(r.message, r.ok ? 'info' : 'bad'); if (r.ok) setGame(r.state); },
     unstashItem: (id, qty = 1) => { const g = get().game; if (!g) return; const r = fromStash(g, id, qty, DEFS); get().toast(r.message, r.ok ? 'info' : 'bad'); if (r.ok) setGame(r.state); },
-    buy: (id, price) => { const g = get().game; if (!g) return; const r = buyItem(g, id, price, DEFS); get().toast(r.message, r.ok ? 'good' : 'bad'); if (r.ok) setGame({ ...r.state, log: [...r.state.log, { at: Date.now(), kind: 'item', text: r.message }] }); },
-    buyFrom: (shop, id, price) => { const g = get().game; if (!g) return; const r = buyItem(g, id, price, DEFS); get().toast(r.message, r.ok ? 'good' : 'bad'); if (r.ok) setGame({ ...r.state, appliedEffects: [...r.state.appliedEffects, `sold:${shop}:${id}:${r.state.appliedEffects.length}`], log: [...r.state.log, { at: Date.now(), kind: 'item', text: r.message }] }); },
-    sell: (id) => { const g = get().game; if (!g) return; const r = sellItem(g, id, DEFS); get().toast(r.message, r.ok ? 'good' : 'bad'); if (r.ok) setGame({ ...r.state, log: [...r.state.log, { at: Date.now(), kind: 'item', text: r.message }] }); },
+    buy: (id, price) => { const g = get().game; if (!g) return; const r = buyItem(g, id, price, DEFS); get().toast(r.message, r.ok ? 'good' : 'bad'); if (r.ok) audio.play('coins'); if (r.ok) setGame({ ...r.state, log: [...r.state.log, { at: Date.now(), kind: 'item', text: r.message }] }); },
+    buyFrom: (shop, id, price) => { const g = get().game; if (!g) return; const r = buyItem(g, id, price, DEFS); get().toast(r.message, r.ok ? 'good' : 'bad'); if (r.ok) audio.play('coins'); if (r.ok) setGame({ ...r.state, appliedEffects: [...r.state.appliedEffects, `sold:${shop}:${id}:${r.state.appliedEffects.length}`], log: [...r.state.log, { at: Date.now(), kind: 'item', text: r.message }] }); },
+    sell: (id) => { const g = get().game; if (!g) return; const r = sellItem(g, id, DEFS); get().toast(r.message, r.ok ? 'good' : 'bad'); if (r.ok) audio.play('coins'); if (r.ok) setGame({ ...r.state, log: [...r.state.log, { at: Date.now(), kind: 'item', text: r.message }] }); },
     craft: (rid) => {
       const g = get().game; const rec = RECIPES.find((x) => x.id === rid); if (!g || !rec) return;
       const r = craftItem(g, rec, DEFS);
       get().toast(r.message, r.ok ? 'good' : 'bad');
+      if (r.ok) audio.play('brew');
       if (r.ok) setGame({ ...r.state, clock: r.state.clock + 1, log: [...r.state.log, { at: Date.now(), kind: 'item', text: r.message }] });
     },
     dropItem: (id) => {
@@ -681,6 +694,7 @@ export const useGame = create<GameStore>((set, get) => {
       if (!evalCond(loc.sideWhen, g) || (loc.sideDone && g.flags.includes(loc.sideDone))) return;
       const st = g.stage?.step;
       if (st && st !== 'text' && st !== 'outcome') { get().toast('Finish what you are doing first.', 'info'); return; }
+      audio.steps(3);
       set({ panel: null, game: { ...g, clock: g.clock + 1 } });
       get().enterNode(loc.sideNode);
     },
