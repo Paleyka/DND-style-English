@@ -41,7 +41,7 @@ The build uses relative paths (`base: './'`), so it works under any repository n
 
 The game streams `public/assets/audio/bgm.mp3` in a loop under the scene, quietly, through the **Music** volume slider. It is lowered automatically during listening tasks. If the file is missing, the game falls back to its built-in synthesised drone.
 
-**This file is excluded from git by default (see `.gitignore`).** GitHub Pages sites are public, so only commit it if you have the right to publish that recording, for example your own music or a CC0 or CC-BY licence (CC-BY also needs a credit in the game). To include it, delete the `public/assets/audio/bgm.mp3` line from `.gitignore`. Any MP3 placed at that path is used the same way.
+The current track is *Melancholic Orchestral Worldbuilding Music Compilation — The Misty Mountain*, published on YouTube marked "No Copyright" (about 18 minutes, opening with "The Silent Reverie"). It was extracted from the video, loudness-normalised and encoded at 80 kbps (≈11 MB). If the channel asks for a credit, add it here and in the game. To use different music, replace the file: any MP3 at that path is used the same way. Only commit music you have the right to publish, because GitHub Pages sites are public.
 
 ## What is in the game
 
