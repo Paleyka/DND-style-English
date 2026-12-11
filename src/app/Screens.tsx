@@ -16,7 +16,7 @@ export function TitleScreen() {
   const store = readStore();
   return (
     <main className="title-screen">
-      <SceneArt scene="title" className="title-art" label="Enormous red dice tumble past a hooded figure reaching out of the dark" />
+      <SceneArt scene="title" className="title-art" label="A spiked iron crown rests on a stone altar among candles, scrolls and old books in a dark, misty hall" />
       <div className="title-card">
         <h1>The Curse of the Hollow Crown</h1>
         <p className="subtitle">An English Language Adventure</p>
@@ -33,7 +33,7 @@ export function TitleScreen() {
             <button className="btn ghost small" onClick={() => st.go('teacher')}>Teacher & Game Master</button>
           </div>
         </nav>
-        <p className="fine">An original adventure inspired by classic tabletop d20 games. Not affiliated with or endorsed by Dungeons &amp; Dragons or Wizards of the Coast. Illustrations are placeholder paintings drawn in code.</p>
+        <p className="fine">An original adventure inspired by classic tabletop d20 games. Not affiliated with or endorsed by Dungeons &amp; Dragons or Wizards of the Coast. Scene artwork supplied by the project owner; the remaining illustrations are placeholders drawn in code.</p>
       </div>
     </main>
   );

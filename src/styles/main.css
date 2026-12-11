@@ -811,3 +811,7 @@ html[data-motion='reduced'] .reveal { animation: none; }
 .hub-spot:hover .hub-thumb, .hub-spot:focus-visible .hub-thumb { filter: none; }
 @media (max-width: 640px) { .hub-ico.hub-thumb { width: 3.2rem; height: 3.2rem; } }
 @media (max-width: 640px) { .hub-map { aspect-ratio: 100 / 150; max-height: none; } .hub-label { max-width: 5.4rem; } }
+/* Title screen painting: keep the crown in view and the menu readable */
+.title-art.painted img { object-position: 72% center; animation-duration: 90s; }
+.title-art.painted::after { background: linear-gradient(90deg, rgba(14, 17, 25, .9) 0%, rgba(14, 17, 25, .5) 40%, transparent 70%), linear-gradient(0deg, rgba(14, 17, 25, .85), transparent 45%); }
+@media (max-width: 760px) { .title-art.painted::after { background: linear-gradient(0deg, rgba(14, 17, 25, .97) 35%, rgba(14, 17, 25, .3) 80%); } }

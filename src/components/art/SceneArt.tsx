@@ -13,6 +13,7 @@ const SCENE_IMAGES: Record<string, string> = {
   inn: 'inn', room: 'corridor', letter: 'letter',
   woods: 'woods', woods_voice: 'woods', glade: 'woods', oak: 'woods', sleepers: 'woods',
   bridge: 'bridge', archive: 'archive', archive_gate: 'archive',
+  title: 'title',
 };
 
 export function SceneArt({ scene, className, image, label }: { scene: string; className?: string; image?: string; label?: string }) {
@@ -25,7 +26,7 @@ export function SceneArt({ scene, className, image, label }: { scene: string; cl
     const base = `./assets/scenes/${file}`;
     return (
       <div className={`scene painted ${className ?? ''}`}>
-        <img src={`${base}.webp`} srcSet={`${base}-960.webp 960w, ${base}.webp 1672w`} sizes={className?.includes('banner') ? '100vw' : '(max-width: 700px) 100vw, 900px'}
+        <img src={`${base}.webp`} srcSet={`${base}-960.webp 960w, ${base}.webp 1672w`} sizes={className?.includes('banner') || className?.includes('title-art') ? '100vw' : '(max-width: 700px) 100vw, 900px'}
           alt={label ?? `Painted scene: ${scene}`} decoding="async" onError={() => setFailed(file)} />
         <div className="fog fog-a" /><div className="fog fog-b" />
       </div>
