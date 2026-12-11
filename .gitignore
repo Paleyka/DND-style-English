@@ -1,0 +1,15 @@
+# dependencies and build output
+node_modules/
+dist/
+dist-single/
+release/
+
+# logs and editor files
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Background music: a third-party recording, kept out of the public repository.
+# Delete this line only if you have the right to publish the track (see README → Background music).
+public/assets/audio/bgm.mp3
