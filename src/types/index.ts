@@ -325,7 +325,7 @@ export interface SceneNode {
   spellOptions?: { spell: string; outcome: Outcome; exercise: string; check: CheckSpec; failure: Outcome }[];
   passMark?: number;              // exercise-only node: accuracy below this → `failure` outcome
   activity?: { kind: 'diceDuel'; opponent: string; rounds?: number };   // non-language mini activity; win → success, loss → failure
-  hub?: { title: string; spots: { choice: string; x: number; y: number; icon?: string }[] };   // drawn village map for hub choices
+  hub?: { title: string; spots: { choice: string; x: number; y: number; icon?: string; image?: string }[] };   // village map for hub choices; `image` puts a picture in the spot's medallion
 }
 
 export interface NpcDef {
