@@ -9,7 +9,7 @@ import { canUseItem } from '../../engine/state';
 import { LOOT_LABEL, LOOT_TABLES } from '../../engine/loot';
 import { ItemArt } from '../art/ItemIcon';
 import { MinigameView } from '../minigames/Minigames';
-import { resolveVariant } from '../../engine/evaluation';
+import { resolveLevel } from '../../engine/levels';
 
 type Filter = 'all' | 'equipment' | 'consumable' | 'scroll' | 'material' | 'quest';
 const FILTERS: [Filter, string][] = [['all', 'All'], ['equipment', 'Gear'], ['consumable', 'Potions'], ['scroll', 'Scrolls'], ['material', 'Materials'], ['quest', 'Quest']];
@@ -149,20 +149,23 @@ export function CraftView() {
   const adv = adventureOf(g);
   const [working, setWorking] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
-  const wb = adv.exercises.mg_wordbuild;
+  const level = useGame((s) => s.teacher.cefr);
   const rec = RECIPES.find((r) => r.id === working);
   const ex = useMemo(() => {
+    const base = adv.exercises.mg_craft;
+    // the level is fixed when the recipe is started, like any other challenge
+    const wb = base ? resolveLevel(base, level).ex : undefined;
     if (!rec || !wb || wb.body.type !== 'wordbuild') return null;
     // a different slice of the machine for each recipe; `challenge` = number of words
     const start = (RECIPES.indexOf(rec) * 2) % wb.body.items.length;
     const items = Array.from({ length: rec.challenge }, (_, i) => wb.body.type === 'wordbuild' ? wb.body.items[(start + i) % wb.body.items.length] : null).filter(Boolean) as typeof wb.body.items;
-    return resolveVariant({ ...wb, id: `craft_${rec.id}`, title: 'Workbench', narrativeFrame: rec.hint, body: { ...wb.body, items } }, 'B1-B2');
+    return { ...wb, id: `craft_${rec.id}`, title: 'Workbench', narrativeFrame: `${wb.narrativeFrame} ${rec.hint}`, body: { ...wb.body, items } };
   }, [rec?.id]);
   if (!nodeOf(g).craft) return <p className="muted">You need a workbench to craft.</p>;
   if (rec && ex) return (
     <div className="craft-run">
       <p><b>Crafting {ITEMS[rec.output.id]?.name}.</b> Build every word correctly to finish the item. (Practice only — this is not added to your language report.)</p>
-      <MinigameView ex={ex} chapter={g.chapter} table={st.teacher.bonusTable} onSubmit={(r) => {
+      <MinigameView ex={ex} level={level} chapter={g.chapter} table={st.teacher.bonusTable} onSubmit={(r) => {
         if (r.accuracy >= 0.99) { st.craft(rec.id); setMsg(`You crafted ${ITEMS[rec.output.id]?.name}.`); }
         else setMsg('The workbench jams — the materials are safe. Try again when you are ready.');
         setWorking(null);

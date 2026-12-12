@@ -5,6 +5,7 @@ import { NpcPortrait, npcName } from '../art/Portrait';
 import { evalCond } from '../../engine/checks';
 import { formatClock } from '../../engine/world';
 import { standingWord } from '../../content/adventures/hollow-crown/world';
+import { localize } from '../../engine/narrative';
 
 type Tab = 'quests' | 'evidence' | 'theories' | 'documents' | 'people' | 'world' | 'decisions' | 'notes';
 const TABS: [Tab, string][] = [['quests', 'Quests'], ['evidence', 'Evidence'], ['theories', 'Theories'], ['documents', 'Documents'], ['people', 'People'], ['world', 'Factions'], ['decisions', 'Decisions'], ['notes', 'Notes']];
@@ -68,7 +69,7 @@ export function Journal() {
               <button className="btn small" disabled={!hyp.trim()}>Add</button>
             </form>
             <ul className="hypotheses">{g.hypotheses.map((h) => (
-              <li key={h.id} className={`h-${h.status}`}><span className="muted small">{formatClock(h.at)}</span> {h.text}
+              <li key={h.id} className={`h-${h.status}`}><span className="muted small">{formatClock(h.at)}</span> {localize(h.text)}
                 <span className="row gap small">{(['open', 'confirmed', 'rejected'] as const).map((st) => <button key={st} className={`btn tiny ${h.status === st ? 'on' : 'ghost'}`} aria-pressed={h.status === st} onClick={() => setHypothesis(h.id, st)}>{st === 'open' ? 'Open' : st === 'confirmed' ? 'Confirmed' : 'Wrong'}</button>)}</span>
               </li>))}</ul>
           </>
@@ -95,7 +96,7 @@ export function Journal() {
           </>
         )}
         {tab === 'decisions' && (
-          <ol className="decisions">{g.decisions.map((d, i) => <li key={i}><span className="muted small">Ch. {d.chapter}</span> {d.text}</li>)}{g.decisions.length === 0 && <li className="muted">No decisions recorded yet.</li>}</ol>
+          <ol className="decisions">{g.decisions.map((d, i) => <li key={i}><span className="muted small">Ch. {d.chapter}</span> {localize(d.text)}</li>)}{g.decisions.length === 0 && <li className="muted">No decisions recorded yet.</li>}</ol>
         )}
         {tab === 'notes' && (
           <label className="field">Your notes (saved with your game)

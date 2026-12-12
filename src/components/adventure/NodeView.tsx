@@ -8,6 +8,7 @@ import { CONDITIONS, ENEMIES } from '../../content';
 import { SceneArt } from '../art/SceneArt';
 import { NpcPortrait, npcName } from '../art/Portrait';
 import { RichText } from '../exercises/RichText';
+import { localize } from '../../engine/narrative';
 import { ExerciseView, Feedback } from '../exercises/ExerciseView';
 import { Breakdown, ItemToggles, RollResult } from '../dice/CheckPanel';
 import { CombatView } from '../combat/CombatView';
@@ -94,7 +95,7 @@ export function NodeView() {
         )}
         {stage.step === 'saveFailed' && node.save && (
           <div className="stage-box">
-            {stage.messages?.map((m, i) => <p key={i} className="small">{m}</p>)}
+            {stage.messages?.map((m, i) => <p key={i} className="small">{localize(m)}</p>)}
             <p><b>The saving throw failed.</b> Choose how to face the consequence:</p>
             <div className="choices">
               {node.save.recovery && <button className="choice" onClick={st.takeRecovery}><b>Take the Recovery Challenge</b><span>One short task. Do well and you shake off the worst of it.</span></button>}
@@ -105,7 +106,7 @@ export function NodeView() {
         {stage.step === 'outcome' && (
           <div className="stage-box outcome">
             {stage.tier && stage.tier !== 'success' && stage.tier !== 'failure' && <p className={`tier tier-${stage.tier}`}>{{ critical: 'Critical success', partial: 'Partial success', complication: 'Complication' }[stage.tier]}</p>}
-            {stage.messages?.map((m, i) => <p key={i} className="prose"><RichText text={m} /></p>)}
+            {stage.messages?.map((m, i) => <p key={i} className="prose"><RichText text={localize(m)} /></p>)}
             <button className="btn primary" onClick={st.continueOutcome} autoFocus>Continue</button>
           </div>
         )}

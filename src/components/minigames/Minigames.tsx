@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChallengeResult, ExerciseBody, ExerciseDef, McqQuestion } from '../../types';
+import type { Cefr, ChallengeResult, ExerciseBody, ExerciseDef, McqQuestion } from '../../types';
 import { useGame } from '../../stores/game';
 import { ITEMS } from '../../content';
 import { performanceBonus } from '../../engine/abilities';
@@ -7,6 +7,8 @@ import { shuffleIndices, normalize } from '../../engine/evaluation';
 import * as M from '../../engine/minigames';
 import { LADDER_WORDS } from '../../content/adventures/hollow-crown/minigames';
 import { AudioPlayer } from '../exercises/AudioPlayer';
+import { ChoiceList, Transcript } from '../exercises/Choices';
+import { LISTENING_ENABLED, optionId, optionIndexById } from '../../engine/levels';
 
 type B<T extends M.MgType> = Extract<ExerciseBody, { type: T }>;
 interface P<T extends M.MgType> { body: B<T>; hints: number; done: (e: M.Eval) => void; seed: number }
@@ -27,12 +29,12 @@ const TRANSLATE_TYPES: M.MgType[] = ['crossword', 'scramble', 'wordsearch', 'wor
  * difficulty scaling and result building. The result goes into the same
  * pipeline as every other challenge (bonus → d20 check).
  */
-export function MinigameView({ ex, chapter, table, onSubmit }: { ex: ExerciseDef; chapter: number; table: [number, number, number, number]; onSubmit: (r: ChallengeResult) => void }) {
+export function MinigameView({ ex, chapter, table, onSubmit, seed: seedIn, level }: { ex: ExerciseDef; chapter: number; table: [number, number, number, number]; onSubmit: (r: ChallengeResult) => void; seed?: number; level?: Cefr }) {
   const st = useGame();
   const g = st.game!;
   const type = ex.body.type as M.MgType;
-  // difficulty scaling: A1–A2 players start with one free reveal; C1–C2 lose the word list hints in word search
-  const freeStart = st.teacher.cefr === 'A1-A2' ? 1 : 0;
+  // support: A1–A2 players start with one free reveal
+  const freeStart = (level ?? st.teacher.cefr) === 'A1-A2' ? 1 : 0;
   const codexFree = Object.values(g.slots ?? {}).some((id) => id && ITEMS[id]?.passives?.freeHintFor?.includes(ex.ability)) ? 1 : 0;
   const [paidHints, setPaidHints] = useState(0);
   const [freeUsed, setFreeUsed] = useState(0);
@@ -72,7 +74,7 @@ export function MinigameView({ ex, chapter, table, onSubmit }: { ex: ExerciseDef
     ...(RECONSTRUCT_TYPES.includes(type) ? HINT_ITEMS.reconstruct : []),
     ...(TRANSLATE_TYPES.includes(type) ? HINT_ITEMS.translate : []),
   ].filter((id) => (g.inventory[id] ?? 0) > 0);
-  const seed = ex.id.length * 97 + chapter;
+  const seed = seedIn ?? ex.id.length * 97 + chapter;
 
   return (
     <div className={`minigame mg-${type} setting-${ex.setting ?? 'parchment'}`}>
@@ -290,7 +292,7 @@ function Ladder({ body, hints, done }: P<'ladder'>) {
 }
 
 // ── 6. Cryptogram ────────────────────────────────────────────
-function Cryptogram({ body, hints, done }: P<'cryptogram'>) {
+function Cryptogram({ body, hints, done, seed }: P<'cryptogram'>) {
   const map = useMemo(() => M.cipherMap(body), [body]);
   const inv = useMemo(() => Object.fromEntries(Object.entries(map).map(([p, c]) => [c, p])), [map]);
   const coded = useMemo(() => M.encode(body), [body]);
@@ -298,7 +300,7 @@ function Cryptogram({ body, hints, done }: P<'cryptogram'>) {
   const given = Object.fromEntries((body.given ?? []).map((p) => [map[p.toUpperCase()], p.toUpperCase()]));
   const hinted = Object.fromEntries(codeLetters.filter((c) => !given[c]).slice(0, hints).map((c) => [c, inv[c]]));
   const [g, setG] = useState<Record<string, string>>({});
-  const [picks, setPicks] = useState<(number | null)[]>((body.followUp ?? []).map(() => null));
+  const [picks, setPicks] = useState<(string | null)[]>((body.followUp ?? []).map(() => null));
   const [sig, setSig] = useState('');
   const all = { ...g, ...given, ...hinted };
   const sym = (c: string) => (body.cipher === 'symbol' ? M.SYMBOLS[c.charCodeAt(0) - 65] : c);
@@ -309,25 +311,19 @@ function Cryptogram({ body, hints, done }: P<'cryptogram'>) {
         <label key={c} className={`ck ${given[c] || hinted[c] ? 'given' : ''}`}><b>{sym(c)}</b><input aria-label={`Real letter for code ${c}`} maxLength={1} value={all[c] ?? ''} readOnly={!!(given[c] || hinted[c])} onChange={(e) => setG((s) => ({ ...s, [c]: e.target.value.toUpperCase().replace(/[^A-Z]/g, '') }))} /></label>
       ))}</div>
       {body.cipher === 'caesar' && hints > 1 && <p className="small muted">Hint: every letter moved {body.shift} places forward.</p>}
-      {body.followUp && <McqList qs={body.followUp} picks={picks} setPicks={setPicks} />}
+      {body.followUp && <McqList qs={body.followUp} picks={picks} setPicks={setPicks} seed={seed} />}
       {body.signature && <label className="field hidden-obj">Hidden objective: the message ends with two small letters, “{M.encode({ ...body, plaintext: body.signature.text })}”. Decode them (optional).<input value={sig} onChange={(e) => setSig(e.target.value)} /></label>}
-      <Submit ok={Object.keys(g).length > 0 || hints > 0} onClick={() => done(M.evalCryptogram(body, all, picks, sig))} />
+      <Submit ok={Object.keys(g).length > 0 || hints > 0} onClick={() => done(M.evalCryptogram(body, all, idxOf(body.followUp ?? [], picks), sig))} />
     </div>
   );
 }
 
-function McqList({ qs, picks, setPicks, eliminated = {} }: { qs: McqQuestion[]; picks: (number | null)[]; setPicks: (f: (p: (number | null)[]) => (number | null)[]) => void; eliminated?: Record<number, number[]> }) {
-  return (
-    <div className="q-list">{qs.map((q, qi) => (
-      <fieldset key={qi} className="q"><legend><span className="qn">{qi + 1}</span> {q.prompt}</legend>
-        <div className="opts">{q.options.map((o, oi) => eliminated[qi]?.includes(oi) ? <span key={oi} className="opt out"><s>{o}</s></span> : (
-          <label key={oi} className={`opt ${picks[qi] === oi ? 'on' : ''}`}><input type="radio" name={`mq${qi}-${q.prompt.length}`} checked={picks[qi] === oi} onChange={() => setPicks((p) => p.map((v, i) => (i === qi ? oi : v)))} /><span>{o}</span></label>
-        ))}</div>
-      </fieldset>
-    ))}</div>
-  );
+/** Mini-game multiple choice: shuffled by seed (balanced), picks are stable option ids; evaluated by authored index. */
+function McqList({ qs, picks, setPicks, eliminated = {}, seed = 1 }: { qs: McqQuestion[]; picks: (string | null)[]; setPicks: (f: (p: (string | null)[]) => (string | null)[]) => void; eliminated?: Record<number, string[]>; seed?: number }) {
+  return <ChoiceList qs={qs} seed={seed} picks={picks} name={`mq${qs[0]?.prompt.length ?? 0}`} eliminated={eliminated} onPick={(qi, id) => setPicks((p) => p.map((v, i) => (i === qi ? id : v)))} />;
 }
-const wrongOptions = (q: McqQuestion) => q.options.map((_, i) => i).filter((i) => i !== q.answer);
+const idxOf = (qs: McqQuestion[], picks: (string | null)[]) => picks.map((p, i) => { const k = optionIndexById(qs[i], p); return k < 0 ? null : k; });
+const wrongOptions = (q: McqQuestion) => q.options.filter((_, i) => i !== q.answer).map(optionId);
 
 // ── 7. Sentence builder ──────────────────────────────────────
 function Builder({ body, hints, done, seed }: P<'builder'>) {
@@ -457,11 +453,11 @@ function WordBuild({ body, hints, done }: P<'wordbuild'>) {
 }
 
 // ── 12. Logic grid ───────────────────────────────────────────
-function Logic({ body, hints, done }: P<'logic'>) {
+function Logic({ body, hints, done, seed }: P<'logic'>) {
   const rows = body.rowCategory.items;
   const [grid, setGrid] = useState<Record<string, string[]>>(Object.fromEntries(rows.map((r) => [r, body.columns.map(() => '')])));
   const [crossed, setCrossed] = useState<number[]>([]);
-  const [q, setQ] = useState<(number | null)[]>([null]);
+  const [q, setQ] = useState<(string | null)[]>([null]);
   const reveals = rows.flatMap((r) => body.columns.map((_, ci) => [r, ci] as const)).slice(0, hints);
   const val = (r: string, ci: number) => (reveals.some(([rr, cc]) => rr === r && cc === ci) ? body.solution[r][ci] : grid[r][ci]);
   const full = { ...Object.fromEntries(rows.map((r) => [r, body.columns.map((_, ci) => val(r, ci))])) };
@@ -475,8 +471,8 @@ function Logic({ body, hints, done }: P<'logic'>) {
           </select></td>
         ))}</tr>)}</tbody></table>
       <p className="small muted">Tick a clue when you have used it. Each item can only be chosen once per column.</p>
-      {body.question && <McqList qs={[body.question]} picks={q} setPicks={setQ} />}
-      <Submit ok={rows.every((r) => full[r].every(Boolean))} label={rows.every((r) => full[r].every(Boolean)) ? 'Check the grid' : 'Fill every cell'} onClick={() => done(M.evalLogic(body, full, q[0]))} />
+      {body.question && <McqList qs={[body.question]} picks={q} setPicks={setQ} seed={seed} />}
+      <Submit ok={rows.every((r) => full[r].every(Boolean))} label={rows.every((r) => full[r].every(Boolean)) ? 'Check the grid' : 'Fill every cell'} onClick={() => done(M.evalLogic(body, full, body.question ? idxOf([body.question], q)[0] : null))} />
     </div>
   );
 }
@@ -502,11 +498,11 @@ function Story({ body, hints, done, seed }: P<'story'>) {
 }
 
 // ── 14. Mystery investigation ────────────────────────────────
-function Mystery({ body, hints, done }: P<'mystery'>) {
+function Mystery({ body, hints, done, seed }: P<'mystery'>) {
   const [kinds, setKinds] = useState<Record<string, string>>({});
   const [sel, setSel] = useState<string[]>([]);
   const [pairs, setPairs] = useState<[string, string][]>([]);
-  const [picks, setPicks] = useState<(number | null)[]>(body.questions.map(() => null));
+  const [picks, setPicks] = useState<(string | null)[]>(body.questions.map(() => null));
   const revealed = body.statements.slice(0, hints).map((s) => s.id);
   const k = (id: string) => (revealed.includes(id) ? body.statements.find((s) => s.id === id)!.kind : kinds[id]);
   return (
@@ -519,27 +515,28 @@ function Mystery({ body, hints, done }: P<'mystery'>) {
       ))}</ul>
       <div className="row gap wrap"><button className="btn" disabled={sel.length !== 2} onClick={() => { setPairs((p) => [...p, [sel[0], sel[1]]]); setSel([]); }}>Mark the two selected as a contradiction</button>
         {pairs.map((p, i) => <span key={i} className="chip">{p.map((id) => body.statements.find((s) => s.id === id)?.who).join(' ✕ ')} <button className="link" onClick={() => setPairs((x) => x.filter((_, j) => j !== i))} aria-label="Remove">×</button></span>)}</div>
-      <McqList qs={body.questions} picks={picks} setPicks={setPicks} />
-      <Submit ok={picks.every((p) => p !== null)} onClick={() => done(M.evalMystery(body, Object.fromEntries(body.statements.map((s) => [s.id, k(s.id) ?? ''])), pairs, picks))} />
+      <McqList qs={body.questions} picks={picks} setPicks={setPicks} seed={seed} />
+      <Submit ok={picks.every((p) => p !== null)} onClick={() => done(M.evalMystery(body, Object.fromEntries(body.statements.map((s) => [s.id, k(s.id) ?? ''])), pairs, idxOf(body.questions, picks)))} />
     </div>
   );
 }
 
 // ── 15. Listening challenge ──────────────────────────────────
 function Listening({ body, hints, done, seed, ex }: P<'listening'> & { ex: ExerciseDef }) {
-  const [picks, setPicks] = useState<(number | null)[]>(body.questions.map(() => null));
+  const [picks, setPicks] = useState<(string | null)[]>(body.questions.map(() => null));
   const [order, setOrder] = useState<number[]>(() => (body.sequence ? shuffleIndices(body.sequence.events.length, seed) : []));
   const [answered, setAnswered] = useState(false);
-  const elim: Record<number, number[]> = {};
+  const elim: Record<number, string[]> = {};
   body.questions.forEach((q, i) => { if (i < hints) elim[i] = [wrongOptions(q)[0]]; });
+  const qsShown = useMemo(() => body.questions.map((q) => ({ ...q, prompt: `[${q.skill}] ${q.prompt}` })), [body]);
   return (
     <div className="listening">
-      {ex.audio && <AudioPlayer title={ex.audio.title} lines={ex.audio.lines} src={ex.audio.src} answered={answered} />}
-      <McqList qs={body.questions.map((q) => ({ ...q, prompt: `[${q.skill}] ${q.prompt}` }))} picks={picks} setPicks={setPicks} eliminated={elim} />
+      {ex.audio && (LISTENING_ENABLED ? <AudioPlayer title={ex.audio.title} lines={ex.audio.lines} src={ex.audio.src} answered={answered} /> : <Transcript title={ex.audio.title} lines={ex.audio.lines} />)}
+      <McqList qs={qsShown} picks={picks} setPicks={setPicks} eliminated={elim} seed={seed} />
       {body.sequence && <div className="q"><p>{body.sequence.prompt}</p><ol className="order-list">{order.map((e, i) => (
         <li key={e}><span className="frag">{body.sequence!.events[e]}</span><span className="order-btns"><button className="btn tiny" disabled={i === 0} onClick={() => setOrder((o) => { const n = [...o]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })} aria-label="Move up">↑</button><button className="btn tiny" disabled={i === order.length - 1} onClick={() => setOrder((o) => { const n = [...o]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; return n; })} aria-label="Move down">↓</button></span></li>
       ))}</ol></div>}
-      <Submit ok={picks.every((p) => p !== null)} onClick={() => { setAnswered(true); done(M.evalListening(body, picks, order)); }} />
+      <Submit ok={picks.every((p) => p !== null)} onClick={() => { setAnswered(true); done(M.evalListening(body, idxOf(body.questions, picks), order)); }} />
     </div>
   );
 }

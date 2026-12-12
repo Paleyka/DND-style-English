@@ -4,6 +4,7 @@ import { ABILITY_INFO } from '../engine/abilities';
 import { ABILITY_KEYS, type GameState } from '../types';
 import { pct } from '../engine/probability';
 import { isMinigame } from '../engine/minigames';
+import { localize } from '../engine/narrative';
 
 /** Results as CSV text for a gradebook. Shown in a text box to copy (downloads are not available in every host). */
 export function resultsCsv(g: GameState): string {
@@ -63,7 +64,7 @@ export function AdventureReport({ g }: { g: GameState }) {
         <div><span>Places discovered</span><strong>{g.locationsDiscovered.length}</strong></div>
       </div>
       <h3>Key decisions</h3>
-      <ol className="decisions">{g.decisions.map((d, i) => <li key={i}><span className="muted small">Ch. {d.chapter}</span> {d.text}</li>)}</ol>
+      <ol className="decisions">{g.decisions.map((d, i) => <li key={i}><span className="muted small">Ch. {d.chapter}</span> {localize(d.text)}</li>)}</ol>
       <h3>Allies</h3>
       <p>{Object.entries(g.trust).filter(([, v]) => v > 0).map(([k, v]) => `${adv.npcs[k]?.name ?? k} (trust ${v})`).join(' · ') || 'No close allies yet.'}</p>
     </section>

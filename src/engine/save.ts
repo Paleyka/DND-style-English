@@ -1,5 +1,6 @@
 import type { GameState, SaveFile, TeacherConfig } from '../types';
 import { SCHEMA_VERSION } from './state';
+import { normalizeLevel } from './levels';
 
 export function makeSave(game: GameState, teacher?: TeacherConfig): SaveFile {
   return { format: 'hollow-crown-save', schema: SCHEMA_VERSION, savedAt: Date.now(), game, teacher };
@@ -127,7 +128,7 @@ export function validateSave(input: unknown, knownNodes?: Set<string>, knownItem
   game.xp = Math.max(0, Math.round(game.xp));
   // de-duplicate reward keys so restored saves cannot double-claim
   game.appliedEffects = [...new Set(game.appliedEffects)];
-  return { ok: true, errors: [], save: { format: 'hollow-crown-save', schema: SCHEMA_VERSION, savedAt: isNum(parsed.savedAt) ? (parsed.savedAt as number) : Date.now(), game, teacher: isObj(parsed.teacher) ? (parsed.teacher as unknown as TeacherConfig) : undefined } };
+  return { ok: true, errors: [], save: { format: 'hollow-crown-save', schema: SCHEMA_VERSION, savedAt: isNum(parsed.savedAt) ? (parsed.savedAt as number) : Date.now(), game, teacher: isObj(parsed.teacher) ? ({ ...(parsed.teacher as unknown as TeacherConfig), cefr: normalizeLevel((parsed.teacher as Record<string, unknown>).cefr) }) : undefined } };
 }
 
 // ── localStorage helpers (may be unavailable — always guarded) ──

@@ -1,48 +1,76 @@
 import { exerciseWithOverride } from '../../engine/overrides';
 import React, { useMemo, useState } from 'react';
-import type { ChallengeResult, ExerciseDef, McqQuestion, GapItem, ErrorItem, MatchPair, RubricCriterion } from '../../types';
+import type { Cefr, ChallengeResult, ExerciseDef, McqQuestion, GapItem, ErrorItem, MatchPair, RubricCriterion } from '../../types';
 import { useGame, adventureOf } from '../../stores/game';
-import { buildResult, openResult, resolveVariant, shuffleIndices, wordCount, type Answers } from '../../engine/evaluation';
+import { buildResult, openResult, shuffleIndices, wordCount, type Answers } from '../../engine/evaluation';
 import { ABILITY_INFO } from '../../engine/abilities';
+import { challengeSeed, LEVEL_LABEL, LISTENING_ENABLED, resolveLevel } from '../../engine/levels';
 import { DocumentView } from './RichText';
 import { AudioPlayer } from './AudioPlayer';
+import { ChoiceList, keyText, togglePick, Transcript } from './Choices';
 import { MinigameView } from '../minigames/Minigames';
 import { isMinigame } from '../../engine/minigames';
 
-export function ExerciseView({ exerciseId, onSubmit, compact }: { exerciseId: string; onSubmit: (r: ChallengeResult) => void; compact?: boolean }) {
+export function ExerciseView({ exerciseId, onSubmit, compact, level: forced }: { exerciseId: string; onSubmit: (r: ChallengeResult) => void; compact?: boolean; level?: Cefr }) {
   const g = useGame((s) => s.game)!;
   const teacher = useGame((s) => s.teacher);
+  const unlocked = useGame((s) => s.teacherUnlocked);
+  const restart = useGame((s) => s.restartChallengeAtLevel);
   const adv = adventureOf(g);
-  const ex = resolveVariant(exerciseWithOverride(adv.exercises[exerciseId], teacher)!, teacher.cefr);
+  const stageLevel = g.stage?.exerciseId === exerciseId ? g.stage.level : undefined;
+  const level: Cefr = forced ?? stageLevel ?? teacher.cefr;
+  const { ex, missing } = resolveLevel(exerciseWithOverride(adv.exercises[exerciseId], teacher)!, level);
+  const [useFallback, setUseFallback] = useState(false);
   const [showInstr, setShowInstr] = useState(false);
   const table = teacher.bonusTable;
+  const seed = challengeSeed(g, exerciseId, level, g.stage?.restarts ?? 0);
 
+  if (missing && !useFallback) {
+    return (
+      <div className={`exercise ${compact ? 'compact' : ''}`}>
+        <div className="notice warn">
+          <b>No {LEVEL_LABEL[level]} version of this challenge exists yet</b> (“{ex.title ?? ex.id}”). It has not been replaced silently with another level.
+          <p className="small">Teacher: choose another level in the level selector, or use the B1–B2 version for this one challenge.</p>
+          <button className="btn" onClick={() => setUseFallback(true)}>Use the B1–B2 version this time</button>
+        </div>
+      </div>
+    );
+  }
+  const levelChanged = !forced && stageLevel && stageLevel !== teacher.cefr;
   return (
-    <div className={`exercise ${compact ? 'compact' : ''}`}>
+    <div className={`exercise ${compact ? 'compact' : ''}`} data-level={level}>
       <header className="ex-head">
         <span className="ability-tag">{ABILITY_INFO[ex.ability].name} challenge</span>
-        <span className="muted small">{ex.skillTags.join(' · ')} · level {teacher.cefr}</span>
+        <span className="level-chip" title="English level of this challenge">{LEVEL_LABEL[missing ? 'B1-B2' : level]}</span>
+        <span className="muted small">{ex.skillTags.join(' · ')}</span>
       </header>
+      {levelChanged && (
+        <div className="notice small level-changed">
+          The English level is now <b>{LEVEL_LABEL[teacher.cefr]}</b>. This challenge started at <b>{LEVEL_LABEL[stageLevel]}</b> and stays the same unless it is restarted.
+          {(unlocked || !teacher.pin) && <> <button className="btn tiny" onClick={restart}>Restart this challenge at {LEVEL_LABEL[teacher.cefr]}</button></>}
+          {!(unlocked || !teacher.pin) && <span className="muted"> (A teacher can restart it from the Teacher panel.)</span>}
+        </div>
+      )}
       <p className="frame">{ex.narrativeFrame}</p>
       <button className="link" aria-expanded={showInstr} onClick={() => setShowInstr((v) => !v)}>{showInstr ? 'Hide plain instructions' : 'Show plain instructions'}</button>
       {showInstr && <p className="instructions">{ex.instructions}</p>}
-      {ex.documents?.map((d) => adv.documents[d] && <DocumentView key={d} doc={adv.documents[d]} />)}
-      <Body ex={ex} chapter={g.chapter} table={table} onSubmit={onSubmit} />
+      {ex.documents?.map((d) => adv.documents[d] && <DocumentView key={d} doc={adv.documents[d]} level={missing ? 'B1-B2' : level} />)}
+      <Body key={`${level}:${seed}`} ex={ex} chapter={g.chapter} table={table} onSubmit={onSubmit} seed={seed} level={missing ? 'B1-B2' : level} />
     </div>
   );
 }
 
-function Body({ ex, chapter, table, onSubmit }: { ex: ExerciseDef; chapter: number; table: [number, number, number, number]; onSubmit: (r: ChallengeResult) => void }) {
+function Body({ ex, chapter, table, onSubmit, seed, level }: { ex: ExerciseDef; chapter: number; table: [number, number, number, number]; onSubmit: (r: ChallengeResult) => void; seed: number; level: Cefr }) {
   const [answered, setAnswered] = useState(false);
-  const submit = (a: Answers) => { setAnswered(true); onSubmit(buildResult(ex, a, table, chapter)); };
-  if (isMinigame(ex.body.type)) return <MinigameView ex={ex} chapter={chapter} table={table} onSubmit={onSubmit} />;
+  const submit = (a: Answers) => { setAnswered(true); onSubmit({ ...buildResult(ex, a, table, chapter), level }); };
+  if (isMinigame(ex.body.type)) return <MinigameView ex={ex} chapter={chapter} table={table} onSubmit={(r) => onSubmit({ ...r, level })} seed={seed} level={level} />;
   return (
     <>
-      {ex.audio && <AudioPlayer title={ex.audio.title} lines={ex.audio.lines} src={ex.audio.src} answered={answered} />}
-      {ex.body.type === 'mcq' && <Mcq qs={ex.body.questions} onSubmit={submit} />}
+      {ex.audio && (LISTENING_ENABLED ? <AudioPlayer title={ex.audio.title} lines={ex.audio.lines} src={ex.audio.src} answered={answered} /> : <Transcript title={ex.audio.title} lines={ex.audio.lines} />)}
+      {ex.body.type === 'mcq' && <Mcq qs={ex.body.questions} seed={seed} onSubmit={submit} />}
       {ex.body.type === 'gapfill' && <GapFill items={ex.body.items} onSubmit={submit} />}
-      {ex.body.type === 'ordering' && <Ordering items={ex.body.items} seed={ex.id.length * 31} onSubmit={submit} />}
-      {ex.body.type === 'matching' && <Matching pairs={ex.body.pairs} onSubmit={submit} />}
+      {ex.body.type === 'ordering' && <Ordering items={ex.body.items} seed={seed} onSubmit={submit} />}
+      {ex.body.type === 'matching' && <Matching pairs={ex.body.pairs} distractors={ex.body.distractors} seed={seed} onSubmit={submit} />}
       {ex.body.type === 'error' && <ErrorFix items={ex.body.items} onSubmit={submit} />}
       {ex.body.type === 'open' && <OpenTask ex={ex} chapter={chapter} table={table} onSubmit={onSubmit} />}
     </>
@@ -54,32 +82,13 @@ const Key = ({ children }: { children: React.ReactNode }) => {
   return show ? <span className="answer-key">Answer key: {children}</span> : null;
 };
 
-function Mcq({ qs, onSubmit }: { qs: McqQuestion[]; onSubmit: (a: Answers) => void }) {
-  const [picks, setPicks] = useState<(number | number[] | null)[]>(qs.map((q) => (Array.isArray(q.answer) ? [] : null)));
+function Mcq({ qs, seed, onSubmit }: { qs: McqQuestion[]; seed: number; onSubmit: (a: Answers) => void }) {
+  const [picks, setPicks] = useState<(string | string[] | null)[]>(qs.map((q) => (Array.isArray(q.answer) ? [] : null)));
   const complete = picks.every((p) => p !== null && (!Array.isArray(p) || p.length > 0));
   return (
     <form className="q-list" onSubmit={(e) => { e.preventDefault(); if (complete) onSubmit({ type: 'mcq', picks }); }}>
-      {qs.map((q, qi) => {
-        const multi = Array.isArray(q.answer);
-        return (
-          <fieldset key={qi} className="q">
-            <legend><span className="qn">{qi + 1}</span> {q.prompt}{multi && <em className="muted"> (choose all that apply)</em>}</legend>
-            <div className="opts">
-              {q.options.map((o, oi) => {
-                const checked = multi ? (picks[qi] as number[]).includes(oi) : picks[qi] === oi;
-                return (
-                  <label key={oi} className={`opt ${checked ? 'on' : ''}`}>
-                    <input type={multi ? 'checkbox' : 'radio'} name={`q${qi}`} checked={checked}
-                      onChange={() => setPicks((p) => p.map((v, i) => i !== qi ? v : multi ? ((v as number[]).includes(oi) ? (v as number[]).filter((x) => x !== oi) : [...(v as number[]), oi]) : oi))} />
-                    <span>{o}</span>
-                  </label>
-                );
-              })}
-            </div>
-            <Key>{Array.isArray(q.answer) ? q.answer.map((a) => q.options[a]).join('; ') : q.options[q.answer]}</Key>
-          </fieldset>
-        );
-      })}
+      <ChoiceList qs={qs} seed={seed} picks={picks} name="q" onPick={(qi, id) => setPicks((p) => p.map((v, i) => (i !== qi ? v : togglePick(v, id, Array.isArray(qs[qi].answer)))))} />
+      {qs.map((q, qi) => <Key key={qi}>{qi + 1}: {keyText(q)}</Key>)}
       <button className="btn primary" disabled={!complete}>{complete ? 'Submit answers' : `Answer all ${qs.length} questions`}</button>
     </form>
   );
@@ -137,8 +146,10 @@ function Ordering({ items, seed, onSubmit }: { items: string[]; seed: number; on
   );
 }
 
-function Matching({ pairs, onSubmit }: { pairs: MatchPair[]; onSubmit: (a: Answers) => void }) {
-  const rights = useMemo(() => shuffleIndices(pairs.length, 17), [pairs.length]);
+function Matching({ pairs, distractors = [], seed, onSubmit }: { pairs: MatchPair[]; distractors?: string[]; seed: number; onSubmit: (a: Answers) => void }) {
+  // right-hand options are identified by their authored key (pair index, then distractors), never by display position
+  const all = useMemo(() => [...pairs.map((p) => p.right), ...distractors], [pairs, distractors]);
+  const rights = useMemo(() => shuffleIndices(all.length, seed), [all.length, seed]);
   const [picks, setPicks] = useState<(number | null)[]>(pairs.map(() => null));
   const complete = picks.every((p) => p !== null);
   return (
@@ -148,7 +159,7 @@ function Matching({ pairs, onSubmit }: { pairs: MatchPair[]; onSubmit: (a: Answe
           <span>{p.left}</span>
           <select value={picks[i] ?? ''} onChange={(e) => setPicks((v) => v.map((x, j) => (j === i ? (e.target.value === '' ? null : +e.target.value) : x)))}>
             <option value="">— choose —</option>
-            {rights.map((r) => <option key={r} value={r}>{pairs[r].right}</option>)}
+            {rights.map((r) => <option key={r} value={r}>{all[r]}</option>)}
           </select>
         </label>
       ))}

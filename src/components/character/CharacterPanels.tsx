@@ -9,6 +9,7 @@ import { Portrait, seedOf } from '../art/Portrait';
 import { ItemArt } from '../art/ItemIcon';
 import { SLOT_KEYS, SLOT_LABEL } from '../../engine/inventory';
 import { playerAC } from '../../engine/combat';
+import { localize } from '../../engine/narrative';
 
 export function Bars() {
   const g = useGame((s) => s.game)!;
@@ -115,7 +116,7 @@ export function CharacterSheet() {
         <div>
           <h2>{c.name}</h2>
           <p>{c.characterClass} · Level {levelForXp(g.xp)}</p>
-          <p className="muted">{c.biography}</p>
+          <p className="muted">{localize(c.biography)}</p>
           <InspirationTokens n={g.inspiration} />
         </div>
       </div>
@@ -146,7 +147,7 @@ export function CharacterSheet() {
         ); })}
       </ul>
       <h3>Special abilities</h3>
-      <ul>{c.specialAbilities.map((a) => <li key={a.name}><b>{a.name}.</b> {a.description}</li>)}</ul>
+      <ul>{c.specialAbilities.map((a) => <li key={a.name}><b>{a.name}.</b> {localize(a.description)}</li>)}</ul>
       <h3>Conditions</h3>
       {g.conditions.length ? <ul>{g.conditions.map((id) => <li key={id}><b>{CONDITIONS[id]?.name}.</b> {CONDITIONS[id]?.description}</li>)}</ul> : <p className="muted">None.</p>}
       <h3>Spells known</h3>

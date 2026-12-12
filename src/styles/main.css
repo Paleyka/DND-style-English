@@ -334,6 +334,7 @@ input.gap, .gap input { min-width: 7em; text-align: center; background: var(--pa
 .gloss-wrap { position: relative; display: inline; }
 .gloss { background: none; border: 0; padding: 0; min-height: 0; font: inherit; color: inherit; border-bottom: 1px dashed currentColor; cursor: help; }
 .gloss-pop { position: absolute; z-index: 30; left: 0; top: 1.6em; width: max-content; max-width: 18rem; background: var(--night); color: var(--text); font-family: var(--f-body); font-size: .85rem; padding: .5em .7em; border: 1px solid var(--gold); border-radius: var(--r); box-shadow: 0 6px 18px rgba(0, 0, 0, .6); }
+.gloss-ex { display: block; margin-top: .35em; color: var(--muted, #b9ae96); font-size: .8rem; }
 
 /* Audio */
 .audio-player { border: 1px solid var(--teal); background: rgba(35, 69, 74, .2); border-radius: var(--r); padding: .7em .9em; }
@@ -815,3 +816,8 @@ html[data-motion='reduced'] .reveal { animation: none; }
 .title-art.painted img { object-position: 72% center; animation-duration: 90s; }
 .title-art.painted::after { background: linear-gradient(90deg, rgba(14, 17, 25, .9) 0%, rgba(14, 17, 25, .5) 40%, transparent 70%), linear-gradient(0deg, rgba(14, 17, 25, .85), transparent 45%); }
 @media (max-width: 760px) { .title-art.painted::after { background: linear-gradient(0deg, rgba(14, 17, 25, .97) 35%, rgba(14, 17, 25, .3) 80%); } }
+/* in-game English level switch (story text changes immediately) */
+.top-level { flex: none; }
+.top-level .level-selector { margin: 0; }
+.top-level .seg-btn { font-size: .72rem; padding: .2em .55em; }
+@media (max-width: 760px) { .top-level { order: 3; flex-basis: 100%; display: flex; justify-content: center; } }

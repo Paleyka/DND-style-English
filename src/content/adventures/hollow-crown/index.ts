@@ -1,11 +1,14 @@
 import type { Adventure, SceneNode } from '../../../types';
-import { CHAPTERS, LOCATIONS, QUESTS, CLUES, DOCUMENTS, ENDINGS, GLOSSARY, NPCS, FACTIONS, REVELATIONS, MYSTERIES, RUMOURS, SHOPS, ENCOUNTERS, EPILOGUES } from './world';
+import { CHAPTERS, LOCATIONS, QUESTS, CLUES, DOCUMENTS, ENDINGS, GLOSSARY, NPCS, FACTIONS, REVELATIONS, MYSTERIES, RUMOURS, SHOPS, ENCOUNTERS, EPILOGUES, GLOSSARY_EXAMPLES } from './world';
 import { EX_CH1 } from './ex_ch1';
 import { EX_LATER } from './ex_later';
 import { MINIGAMES } from './minigames';
+import { MG_CRAFT } from './craft';
 import { ITEMS } from '../../items';
 import { CH1 } from './chapters/ch1';
 import { LATER_STUB } from './chapters/later_stub';
+import { withLevels } from './levels';
+import { applyDocLevels } from './levels/docs';
 
 const nodes: Record<string, SceneNode> = {};
 for (const n of [...CH1, ...LATER_STUB]) {
@@ -21,8 +24,8 @@ export const HOLLOW_CROWN: Adventure = {
   start: 'bh_arrival',
   chapters: CHAPTERS,
   nodes,
-  exercises: Object.fromEntries([...EX_CH1, ...EX_LATER, ...MINIGAMES].map((e) => [e.id, e])),
-  documents: DOCUMENTS,
+  exercises: Object.fromEntries(withLevels([...EX_CH1, ...EX_LATER, ...MINIGAMES, MG_CRAFT]).map((e) => [e.id, e])),
+  documents: applyDocLevels(DOCUMENTS),
   npcs: NPCS,
   locations: LOCATIONS,
   quests: QUESTS,
@@ -33,6 +36,7 @@ export const HOLLOW_CROWN: Adventure = {
       text: ['You leave Blackhollow with what you found there — and without what you missed.', 'This preview ends here. Chapters II–V are being rewritten; your choices in Blackhollow are already recorded and will matter on the road.'] },
   },
   glossary: GLOSSARY,
+  glossaryExamples: GLOSSARY_EXAMPLES,
   items: ITEMS,
   factions: FACTIONS,
   revelations: REVELATIONS,

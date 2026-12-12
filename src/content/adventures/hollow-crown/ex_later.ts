@@ -11,24 +11,12 @@ export const EX_LATER: ExerciseDef[] = [
     instructions: 'Read the extract and choose the best answer. Pay attention to exceptions and definitions.',
     documents: ['doc_edict'],
     body: { type: 'mcq', questions: [
-      { prompt: 'According to the edict, who may travel with a registered child under fourteen?', options: [
-        'Only a parent whose name appears in the Concordance',
-        'A recorded guardian, or someone who can prove they have cared for the child',
-        'Any adult who is willing to sign the officer’s book',
-        'Nobody, until the Final Concordance has been completed'],
-        answer: 1, explanation: '“A guardian of record or a guardian of fact.” The definition of “guardian of fact” follows.' },
       { prompt: 'What must a “guardian of fact” provide?', options: [
         'Two people, independent of each other, who confirm a year of care',
         'A written record of the child’s birth signed by a magistrate',
         'Proof that they have lived on the King’s Road for a year',
         'Two documents showing that the child is related to them'],
         answer: 0, explanation: '“…by two independent witnesses, that they have cared for the child for one year or more.” Not documents, not family ties.' },
-      { prompt: 'What does the final sentence require officers to do if conditions are not met?', options: [
-        'Send both travellers back to the place they came from',
-        'Separate them and refer them to the nearest magistrate',
-        'Arrest the adult and take the child to the capital',
-        'Allow them to continue if they promise to register'],
-        answer: 1, explanation: '“Officers shall separate… and send them to the nearest magistrate.”' },
       { prompt: 'Why might the officer have “read the first line” but not the rest?', options: [
         'The rest of the edict contradicts the first line completely',
         'The first line gives a simple rule; the rest adds exceptions that take time to check',
@@ -62,24 +50,12 @@ export const EX_LATER: ExerciseDef[] = [
         'The settlement will receive money from the Open Archive',
         'Every settlement in the kingdom has already given a list'],
         answer: 0, explanation: 'Inheritance, testimony, proof of existence — rights that depend on a record.' },
-      { prompt: 'How does Wenna turn Dask’s argument against him?', options: [
-        'She says the Open Archive cannot be trusted to keep records',
-        'She points out that the same list could be used by the people they fear',
-        'She claims that nobody in Hollowmere wants to testify',
-        'She argues that the King will never accept the list'],
-        answer: 1, explanation: '“A list of where we live is also a map for the soldiers he mentions.”' },
       { prompt: 'Why does Wenna mention Willem Crane?', options: [
         'To show that not everyone in the settlement was removed against their will',
         'To accuse Willem of working secretly for the Open Archive',
         'To prove that the soldiers have already found the settlement',
         'To suggest that Willem should be the one to write the list'],
         answer: 0, explanation: 'Willem “asked to be forgotten” — a list made without permission would override his choice.' },
-      { prompt: 'What does Dask’s last line reveal about his priorities?', options: [
-        'He values speed and completeness more than individual consent',
-        'He believes the King will eventually agree with the Archive',
-        'He is willing to accept a partial list if it is ready soon',
-        'He thinks consent is the most important part of the process'],
-        answer: 0, explanation: 'He rejects asking permission because it would be too slow.' },
     ] } }),
   X({ id: 'ex_list_speak', title: 'A Proposal for Hollowmere', setting: 'board', ability: 'SPK', skillTags: ['proposing solutions', 'balancing interests', 'conditionals'],
     narrativeFrame: 'Both sides turn to you, the stranger who is on no list at all. “You have no reason to favour either of us,” Wenna says. “So: what should we do?”',
@@ -99,12 +75,6 @@ export const EX_LATER: ExerciseDef[] = [
     narrativeFrame: 'Ilse Marrow unrolls two drawings on her table: the crown as it was first designed, forty years ago, and the crown as it was rebuilt after the war.',
     instructions: 'Read Ilse’s notes in each question and choose the best answer.',
     body: { type: 'mcq', questions: [
-      { prompt: 'Ilse: “In the first design every bell kept its own record, and a record was accepted only when neighbouring bells agreed.” What was the main advantage of this design?', options: [
-        'No single object controlled what the whole kingdom remembered',
-        'Records could be changed quickly by the King’s scholars',
-        'The bells needed far less metal and were cheaper to build',
-        'Disagreements between villages were automatically settled'],
-        answer: 0, explanation: 'Agreement was local and spread out — there was no centre that could rewrite everything.' },
       { prompt: 'Ilse: “After the war we were asked to connect every bell to the crown, so that a decision made in the capital would reach every village at once.” What risk did this create?', options: [
         'Villages would no longer be able to ring their bells at all',
         'One decision at the centre could change the record everywhere',
@@ -131,18 +101,6 @@ export const EX_LATER: ExerciseDef[] = [
       { speaker: 'Aldric', text: 'I have been called a hero for twenty-seven years. Do you know how heavy that is, if it is not true?', voiceHint: 'low' },
     ] },
     body: { type: 'mcq', questions: [
-      { prompt: 'How does Aldric seem to feel about the official story?', options: [
-        'Proud of it, though a little tired of telling it',
-        'Burdened by it, because he believes it is incomplete',
-        'Angry that others received the credit for his work',
-        'Indifferent, since the war ended a long time ago'],
-        answer: 1, explanation: '“Do you know how heavy that is, if it is not true?”' },
-      { prompt: '“I tell them it felt like duty. That is what they want to hear.” This suggests that…', options: [
-        'his real feelings were different from the answer he gives',
-        'he has never thought about how the battle felt',
-        'his listeners are usually soldiers who share his views',
-        'duty is the only thing he cares about'],
-        answer: 0, explanation: 'He chooses an answer to suit his audience.' },
       { prompt: 'Which questions does Aldric say nobody asks?', options: [
         'Questions about the medal and the carving on the arch',
         'Questions about what happened before the bridge was taken',
@@ -166,12 +124,6 @@ export const EX_LATER: ExerciseDef[] = [
     narrativeFrame: 'You have Aldric’s public story, and what you learned from Thomas Reed — or from the Graven census, or from the archivists. Do they fit together?',
     instructions: 'Compare the two accounts in each question and choose the best answer.',
     body: { type: 'mcq', questions: [
-      { prompt: 'Public story: “My company took the bridge in a single morning.” Thomas: “We went into Graven at dawn. Nobody had ordered it.” What is the most likely connection?', options: [
-        'Graven was attacked first, and the bridge was taken later the same day',
-        'Thomas confused Graven with the bridge after so many years',
-        'Aldric’s company and Thomas’s company were different units',
-        'The bridge and Graven were attacked by the rebels, not the army'],
-        answer: 0, explanation: 'Aldric himself said nobody asks “what happened the day before” — and Thomas served under him.' },
       { prompt: 'The official record says Graven was “empty since the autumn”. Which evidence contradicts this most directly?', options: [
         'A census page listing 212 residents and grain delivered that winter',
         'Aldric’s refusal to accept a castle after the war',
@@ -202,9 +154,6 @@ export const EX_LATER: ExerciseDef[] = [
         'They were addressed to the knight of the bridge personally',
         'They were all signed by King Edmund in the same week'],
         answer: 0, explanation: 'The newest is “dated last spring” — the Winter of Silence ended 27 years ago.' },
-      { prompt: 'Who signed the orders, according to Neris?', options: [
-        'The King himself', 'One person, who was not the King', 'Several different officials', 'Nobody — they were unsigned'],
-        answer: 1, explanation: '“All signed with the same name. Not the King’s.”' },
       { prompt: 'What does Neris suggest about the consent forms?', options: [
         'Some may be real, but some may have been forged by the same official',
         'All of them were forced from prisoners in the bridge cell',
@@ -231,24 +180,12 @@ export const EX_LATER: ExerciseDef[] = [
         'Graven’s population had been moving away for years',
         'Graven’s population is impossible to estimate'],
         answer: 0, explanation: 'Document B records grain for 212 and 209 people in the weeks before the road was closed. A claims it was empty — but A is the source with the most reason to hide the truth.' },
-      { prompt: 'Which conclusion about the attack is best supported?', options: [
-        'The King ordered the attack and then denied it',
-        'The attack took place without the King’s authorisation',
-        'The envoys arrived too late because the road was closed',
-        'The rebels set fire to Graven to slow the army down'],
-        answer: 1, explanation: 'Document C: the commander “did not have your order to do so”.' },
       { prompt: 'Why is Document A the least reliable of the three?', options: [
         'It is the shortest document and gives no dates at all',
         'It was issued by the authority that wanted the events forgotten',
         'It was written by a commander who took part in the attack',
         'It was found in the archive in poor condition'],
         answer: 1, explanation: 'A proclamation designed to “keep the peace” has a motive to simplify — and withholds names.' },
-      { prompt: 'Which detail in Document B connects the closing of the road to the attack?', options: [
-        '“No delivery, third week of Frost — road closed by the army.”',
-        '“Grain delivered for 212 persons, first week of Frost.”',
-        '“Graven: removed from the register by decree.”',
-        '“Grain delivered for 209 persons, second week of Frost.”'],
-        answer: 0, explanation: 'The army closed the road the week before the envoys arrived to find Graven burning.' },
     ] } }),
   X({ id: 'ex_vale', title: 'The Chancellor’s Argument', setting: 'book', ability: 'INF', skillTags: ['argument analysis', 'persuasive techniques', 'assumptions'],
     narrativeFrame: 'Chancellor Vale receives you with tea and a map of the kingdom’s grain stores. He does not threaten. He explains.',
@@ -266,12 +203,6 @@ export const EX_LATER: ExerciseDef[] = [
         'That the King will agree to replace the bells',
         'That people prefer bells to written registers'],
         answer: 0, explanation: 'Reliability is not the same as fairness — a register can be reliable and unjust.' },
-      { prompt: '“I let the records come back. I wanted everyone to see what the old system does under pressure.” What does this reveal?', options: [
-        'He allowed a crisis in order to justify his alternative',
-        'He was unable to stop the release of the records',
-        'He regrets the harm the release caused to the villages',
-        'He was the person who originally released the records'],
-        answer: 0, explanation: 'He did not start it — but he let it run to prove a point.' },
     ] } }),
   X({ id: 'ex_mara', title: 'The Archivist', setting: 'book', ability: 'LIST', skillTags: ['listening for stance', 'cause and effect', 'admission and justification'],
     narrativeFrame: 'Mara Veyne lives in two rooms above a bindery in the Lower Quarter, surrounded by boxes of paper. She does not pretend. She has been waiting for someone to ask.',
@@ -284,24 +215,12 @@ export const EX_LATER: ExerciseDef[] = [
       { speaker: 'Mara', text: 'Everyone tells me the truth will hurt innocent people. They are right. I just notice that they only say it when the truth is about them.', voiceHint: 'old' },
     ] },
     body: { type: 'mcq', questions: [
-      { prompt: 'What did Mara expect to happen when she released the records?', options: [
-        'A crisis that would make the King consult the people affected',
-        'An immediate end to the Concordance and all its bells',
-        'The arrest of the officials named in the records',
-        'Nothing at all, because she thought the bells were broken'],
-        answer: 0, explanation: '“I thought the shock would force the King to ask the people concerned.”' },
       { prompt: 'Why did she keep some records back?', options: [
         'To protect some people — and, she admits, partly her own side',
         'Because they were too damaged to be read by the bells',
         'Because the Chancellor ordered her not to release them',
         'To sell them to the Open Archive at a later date'],
         answer: 0, explanation: 'Genuine consents, dangerous records — “and a few that concern my own allies, I admit.”' },
-      { prompt: 'What was Corin Dask’s role?', options: [
-        'He widened the release far beyond what she intended',
-        'He reported Mara to the Chancellor’s office',
-        'He tried to stop the release and was too late',
-        'He wrote the consent forms that she held back'],
-        answer: 0, explanation: 'He copied her keys and “released the rest. All of it.”' },
       { prompt: 'What is Mara’s point in her final sentence?', options: [
         'People object to painful truths mainly when the truths concern themselves',
         'Innocent people should never be harmed by the release of records',
@@ -320,12 +239,6 @@ export const EX_LATER: ExerciseDef[] = [
         'Somebody forged the King’s handwriting on it',
         'The King has only just read it for the first time'],
         answer: 0, explanation: 'The same words, crossed out and rewritten in his own hand, in the watermarked paper of that year.' },
-      { prompt: '“Give it to someone who is not in the record. They are the only ones who will be able to say no.” Why would the young King believe this?', options: [
-        'Only someone outside the system would be free of its pressure and its threats',
-        'Only unregistered people are allowed to enter the Hall of Witnesses',
-        'Unregistered people are more likely to be loyal to the King',
-        'The bells cannot hear people who are not in the record'],
-        answer: 0, explanation: 'The record binds and threatens those inside it — an outsider has nothing in it to lose.' },
       { prompt: 'What does the existence of the note reveal about the King today?', options: [
         'He once foresaw that he might become the person he now is',
         'He has always intended to destroy the crown',

@@ -13,6 +13,7 @@ import { rerollKept, rollD20, rollDice, rollExpr, type D20Roll } from '../engine
 import { makeSave, readStore, validateSave, writeStore, type Store } from '../engine/save';
 import { levelForXp } from '../engine/abilities';
 import { audio } from '../utils/audio';
+import { LEVEL_LABEL, normalizeLevel } from '../engine/levels';
 
 export type Screen = 'title' | 'intro' | 'select' | 'game' | 'ending' | 'report' | 'compendium' | 'howto' | 'settings' | 'teacher' | 'dice' | 'archive';
 export type Panel = null | 'sheet' | 'map' | 'journal' | 'inventory' | 'spellbook' | 'dice' | 'shop' | 'craft' | 'people';
@@ -60,6 +61,7 @@ interface Actions {
   beginExercise(kind?: Stage['kind']): void;
   submitExercise(r: ChallengeResult): void;
   reusePrevious(): void;
+  restartChallengeAtLevel(): void;
   afterFeedback(): void;
   toggleUseItem(id: string): void;
   rollCheck(): void;
@@ -207,7 +209,7 @@ export const useGame = create<GameStore>((set, get) => {
 
   return {
     screen: 'title', panel: null, game: persisted.autosave?.game ?? null,
-    teacher: { ...DEFAULT_TEACHER, ...(persisted.teacher ?? {}) },
+    teacher: (() => { const t = { ...DEFAULT_TEACHER, ...(persisted.teacher ?? {}) }; return { ...t, cefr: normalizeLevel(t.cefr) }; })(),
     settings: loadSettings(), toasts: [], fallen: false,
     customCharacters: ((persisted as unknown as { customCharacters?: CharacterDef[] }).customCharacters) ?? [],
     completed: persisted.completed ?? [], hasSave: !!persisted.autosave && !persisted.autosave.game.ending,
@@ -231,9 +233,15 @@ export const useGame = create<GameStore>((set, get) => {
     dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
     setSettings: (p) => { set({ settings: { ...get().settings, ...p } }); persist(); },
     setTeacher: (p) => {
+      const before = get().teacher.cefr;
+      if (p.cefr) p = { ...p, cefr: normalizeLevel(p.cefr) };
       set({ teacher: { ...get().teacher, ...p } });
       const g = get().game;
-      if (g) get().logEvent('teacher', `Teacher changed settings: ${Object.keys(p).join(', ')}`);
+      if (g && p.cefr && p.cefr !== before) {
+        get().logEvent('teacher', `English level changed from ${LEVEL_LABEL[before]} to ${LEVEL_LABEL[p.cefr]}. Progress, items, quests and rewards are unchanged; story text switches now, challenges from the next one.`);
+        if (g.stage?.step === 'exercise' || g.stage?.step === 'recovery') get().toast(`Level set to ${LEVEL_LABEL[p.cefr]}. Story text has switched; the current challenge stays at ${LEVEL_LABEL[g.stage.level ?? before]} unless you restart it.`, 'info');
+        else get().toast(`English level: ${LEVEL_LABEL[p.cefr]} — story text switched; challenges change from the next one.`, 'info');
+      } else if (g && !p.cefr) get().logEvent('teacher', `Teacher changed settings: ${Object.keys(p).join(', ')}`);
       persist();
     },
     unlockTeacher: (ok) => set({ teacherUnlocked: ok }),
@@ -324,7 +332,15 @@ export const useGame = create<GameStore>((set, get) => {
       const node = nodeOf(g);
       const exId = exerciseFor(node, kind);
       if (!exId) { setGame({ ...g, stage: { ...g.stage, kind, step: 'preview' } }); return; }
-      setGame({ ...g, stage: { ...g.stage, kind, step: 'exercise', exerciseId: exId } });
+      setGame({ ...g, stage: { ...g.stage, kind, step: 'exercise', exerciseId: exId, level: get().teacher.cefr } });
+    },
+
+    restartChallengeAtLevel: () => {
+      const g = get().game;
+      if (!g || !g.stage || (g.stage.step !== 'exercise' && g.stage.step !== 'recovery')) return;
+      const level = get().teacher.cefr;
+      setGame({ ...g, stage: { ...g.stage, level, restarts: (g.stage.restarts ?? 0) + 1 },
+        log: [...g.log, { at: Date.now(), kind: 'teacher', text: `Teacher restarted “${g.stage.exerciseId}” at ${LEVEL_LABEL[level]}. Nothing was submitted, so no reward was given or lost.` }] });
     },
 
     submitExercise: (r) => {
@@ -485,7 +501,7 @@ export const useGame = create<GameStore>((set, get) => {
       if (!g?.stage) return;
       const node = nodeOf(g);
       if (!node.save?.recovery) return;
-      setGame({ ...g, stage: { ...g.stage, step: 'recovery', exerciseId: node.save.recovery } });
+      setGame({ ...g, stage: { ...g.stage, step: 'recovery', exerciseId: node.save.recovery, level: get().teacher.cefr } });
     },
     acceptCondition: () => {
       let g = get().game;

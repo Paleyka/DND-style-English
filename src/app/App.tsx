@@ -5,6 +5,7 @@ import { TitleScreen, IntroScreen, CharacterSelect, HowToPlay, SettingsScreen, C
 import { ReportScreen, ArchiveScreen } from './Reports';
 import { TeacherScreen } from './Teacher';
 import { GameScreen, Toasts } from './GameScreen';
+import { applyNarrativeLevel } from '../engine/narrative';
 import { DiceRoller, ProbabilityCalculator } from '../components/dice/DiceRoller';
 
 function DiceScreen() {
@@ -24,6 +25,9 @@ export function App() {
   const screen = useGame((s) => s.screen);
   const settings = useGame((s) => s.settings);
   const game = useGame((s) => s.game);
+  // One selector drives both layers: challenges (read per challenge) and narrative text (swapped here, before any child renders).
+  const cefr = useGame((s) => s.teacher.cefr);
+  applyNarrativeLevel(cefr);
 
   useEffect(() => {
     const root = document.documentElement;

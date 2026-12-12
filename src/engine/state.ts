@@ -23,6 +23,7 @@ export function newGame(character: CharacterDef, adventure: Adventure): GameStat
     schema: SCHEMA_VERSION,
     adventureId: adventure.id,
     startedAt: now,
+    seed: Math.floor(Math.random() * 2147483646) + 1,
     updatedAt: now,
     characterId: c.id,
     character: c,

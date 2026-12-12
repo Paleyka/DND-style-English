@@ -1,8 +1,9 @@
 import type { ChallengeResult, ExerciseBody, ExerciseDef, ItemResult, Cefr, RubricCriterion } from '../types';
 import { performanceBonus } from './abilities';
+import { optionIndexById, resolveLevel } from './levels';
 
 export type Answers =
-  | { type: 'mcq'; picks: (number | number[] | null)[] }
+  | { type: 'mcq'; picks: (string | string[] | number | number[] | null)[] }   // stable option ids (numbers = authored index, legacy)
   | { type: 'gapfill'; values: string[] }
   | { type: 'ordering'; order: number[] }         // indices into the correct list, as arranged by the player
   | { type: 'matching'; picks: (number | null)[] } // for each pair, index of the chosen right-hand item
@@ -25,18 +26,26 @@ export function accepts(given: string, accepted: string[]): boolean {
 
 const sameSet = (a: number[], b: number[]) => a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
 
-/** Applies a CEFR variant on top of the base exercise (content may override text, body, audio). */
+/** Applies a CEFR variant on top of the base exercise. The game uses resolveLevel (strict, reports a missing level). */
 export function resolveVariant(ex: ExerciseDef, level: Cefr): ExerciseDef {
   const v = ex.variants?.[level];
-  return v ? ({ ...ex, ...v, id: ex.id } as ExerciseDef) : ex;
+  // partial (legacy) variants are merged; complete level versions go through the strict resolver
+  if (v && (!v.body || !v.narrativeFrame)) return { ...ex, ...v, id: ex.id } as ExerciseDef;
+  return resolveLevel(ex, level).ex;
 }
+
+const toIndex = (q: { options: string[] }, p: string | string[] | number | number[] | null | undefined): number | number[] | null => {
+  if (p === null || p === undefined) return null;
+  if (Array.isArray(p)) return (p as (string | number)[]).map((x) => (typeof x === 'number' ? x : optionIndexById(q, x)));
+  return typeof p === 'number' ? p : optionIndexById(q, p);
+};
 
 export function evaluate(body: ExerciseBody, answers: Answers): { items: ItemResult[]; score: number; total: number } {
   const items: ItemResult[] = [];
   let score = 0;
   if (body.type === 'mcq' && answers.type === 'mcq') {
     body.questions.forEach((q, i) => {
-      const pick = answers.picks[i];
+      const pick = toIndex(q, answers.picks[i]);
       const correct = Array.isArray(q.answer)
         ? Array.isArray(pick) && sameSet(pick, q.answer)
         : pick === q.answer;
@@ -69,7 +78,8 @@ export function evaluate(body: ExerciseBody, answers: Answers): { items: ItemRes
       const pick = answers.picks[i];
       const correct = pick === i;
       if (correct) score++;
-      items.push({ prompt: p.left, given: pick === null || pick === undefined ? '—' : body.pairs[pick].right, correct, expected: p.right, explanation: correct ? 'Correct match.' : `“${p.left}” goes with “${p.right}”.` });
+      const rights = [...body.pairs.map((x) => x.right), ...(body.distractors ?? [])];
+      items.push({ prompt: p.left, given: pick === null || pick === undefined ? '—' : rights[pick], correct, expected: p.right, explanation: correct ? 'Correct match.' : `“${p.left}” goes with “${p.right}”.` });
     });
     return { items, score, total: body.pairs.length };
   }

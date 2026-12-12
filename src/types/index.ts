@@ -7,7 +7,7 @@
 export type AbilityKey = 'READ' | 'LIST' | 'INF' | 'VOC' | 'GRM' | 'UND' | 'WRT' | 'SPK';
 export const ABILITY_KEYS: AbilityKey[] = ['READ', 'LIST', 'INF', 'VOC', 'GRM', 'UND', 'WRT', 'SPK'];
 
-export type Cefr = 'A1-A2' | 'B1-B2' | 'C1-C2';
+export type Cefr = 'A1-A2' | 'B1-B2' | 'C1';
 export type RollMode = 'normal' | 'advantage' | 'disadvantage';
 export type DieType = 4 | 6 | 8 | 10 | 12 | 20 | 100;
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
@@ -149,8 +149,9 @@ export interface Outcome {
 export interface McqQuestion {
   prompt: string;
   options: string[];
-  answer: number | number[];      // number[] → multi-select (all must match)
+  answer: number | number[];      // number[] → multi-select (all must match); the AUTHORED index of the key
   explanation: string;
+  fixedOrder?: boolean;           // options are never shuffled (e.g. a scale, True/False/Not given)
 }
 export interface GapItem {
   before: string;
@@ -175,14 +176,16 @@ export interface DocumentDef {
   title: string;
   kind: 'letter' | 'scroll' | 'book' | 'diary' | 'notice' | 'inscription';
   from?: string;
-  body: string[];                 // paragraphs; [[word]] marks a glossary term
+  body: string[];                 // paragraphs; [[word]] marks a glossary term (the B1–B2 text)
+  /** Level versions of the same document. Each level reveals the same facts. */
+  levels?: Partial<Record<Cefr, { title?: string; body: string[] }>>;
 }
 
 export type ExerciseBody =
   | { type: 'mcq'; questions: McqQuestion[] }
   | { type: 'gapfill'; items: GapItem[] }
   | { type: 'ordering'; items: string[] }            // correct order
-  | { type: 'matching'; pairs: MatchPair[] }
+  | { type: 'matching'; pairs: MatchPair[]; distractors?: string[] }   // distractors: extra right-hand options that match nothing
   | { type: 'error'; items: ErrorItem[] }
   | { type: 'open'; mode: 'writing' | 'speaking'; minWords: number; requirements: string[]; rubric: RubricCriterion[]; outline?: string[]; model?: string }
   // ── the fifteen mini-game formats ──
@@ -218,7 +221,10 @@ export interface ExerciseDef {
   documents?: string[];           // documents shown alongside
   audio?: { src?: string; lines: AudioLine[]; title: string };
   body: ExerciseBody;
-  variants?: Partial<Record<Cefr, Partial<Omit<ExerciseDef, 'id' | 'variants'>>>>;
+  /** Level versions. The base fields are the B1–B2 version; A1–A2 and C1 must each supply their own
+   *  narrativeFrame, instructions and body (and documents/vocabulary where used). Rewards, ability,
+   *  timers, flags and quest links stay shared, so changing level never changes what can be earned. */
+  variants?: Partial<Record<Cefr, Partial<Omit<ExerciseDef, 'id' | 'variants' | 'ability' | 'timed' | 'timedReward'>>>>;
   vocabulary?: string[];          // glossary keys encountered
   title?: string;                 // short in-world title shown in the teacher gallery
   setting?: 'parchment' | 'stone' | 'mechanism' | 'workbench' | 'board' | 'book';
@@ -235,6 +241,7 @@ export interface ItemResult {
 }
 export interface ChallengeResult {
   exerciseId: string;
+  level?: Cefr;                   // English level the challenge was answered at
   ability: AbilityKey;
   score: number;                  // points earned
   total: number;
@@ -392,6 +399,7 @@ export interface Adventure {
   clues: Record<string, ClueDef>;
   endings: Record<string, EndingDef>;
   glossary: Record<string, string>;
+  glossaryExamples?: Record<string, string>;   // one example sentence per term (level-adapted)
   factions?: Record<string, FactionDef>;
   revelations?: Record<string, RevelationDef>;
   encounters?: Record<string, EncounterTable>;
@@ -495,7 +503,7 @@ export interface EnemyDef {
   xp: number;
 }
 
-export interface QuickQuestion { prompt: string; options: string[]; answer: number; explanation: string; audio?: string }
+export interface QuickQuestion { prompt: string; options: string[]; answer: number; explanation: string; audio?: string; fixedOrder?: boolean }
 
 // ── Runtime state ───────────────────────────────────────────────
 export interface DiceRoll {
@@ -667,6 +675,7 @@ export interface GameState {
   combo: number;
   hintTokens: number;
   attempts: Record<string, number>;
+  seed?: number;                  // per-game seed for answer order (stable across reloads)
 }
 
 /** Where the player is inside the current scene (persisted so reloads cannot re-roll). */
@@ -683,6 +692,8 @@ export interface Stage {
   rerolled?: boolean;
   recoveryResult?: ChallengeResult;
   tier?: 'critical' | 'success' | 'partial' | 'failure' | 'complication';
+  level?: Cefr;                   // language level locked when the challenge began
+  restarts?: number;              // bumped when the teacher restarts the challenge at a new level
 }
 
 export interface SaveFile {

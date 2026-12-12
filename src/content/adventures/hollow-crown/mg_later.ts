@@ -69,11 +69,8 @@ export const MG_LATER: ExerciseDef[] = [
       { speaker: 'Clerk 1', text: 'Well, the doors of the Hall close at midnight before the ceremony. If anyone wants to speak, they’d better register before then.', voiceHint: 'high' },
     ] },
     body: { type: 'listening', questions: [
-      { skill: 'gist', prompt: 'What are the clerks mainly talking about?', options: ['The Chancellor’s copying work and the archivist who has the originals', 'Their plans to leave the city before the ceremony', 'A quarrel between two families about an inheritance', 'Rules for drinking in the tavern after midnight'], answer: 0, explanation: 'Copies, originals, Mara.' },
-      { skill: 'implied meaning', prompt: 'What does Clerk 2 suspect?', options: ['That the hand copies are meant to replace the originals', 'That the bells will never lose a record again', 'That the Chancellor will be dismissed after the ceremony', 'That Clerk 1 is spying for the Open Archive'], answer: 0, explanation: '“So that the copies are the only version left afterwards?”' },
-      { skill: 'attitude', prompt: 'How does Clerk 1 react to that suspicion?', options: ['Nervously — they do not want to lose their job', 'Angrily — they think it is an insult to the Chancellor', 'Happily — they agree completely', 'Calmly — they have already reported it'], answer: 0, explanation: '“Don’t. I need this job.”' },
       { skill: 'detail', prompt: 'Where does Mara Veyne live?', options: ['Above a bindery on Tallow Street', 'In the Royal Archive', 'Behind the Broken Bell', 'At the Grand Cathedral'], answer: 0, explanation: '“…above the bindery on Tallow Street.”' },
-      { skill: 'detail / time', prompt: 'When do the doors of the Hall close to new witnesses?', options: ['At midnight before the ceremony', 'At dawn on the day of the ceremony', 'At noon on the day before', 'They do not close'], answer: 0, explanation: '“…close at midnight before the ceremony.”' },
+      { skill: 'implied meaning', prompt: 'What does Clerk 2 suspect?', options: ['That the hand copies are meant to replace the originals', 'That the bells will never lose a record again', 'That the Chancellor will be dismissed after the ceremony', 'That Clerk 1 is spying for the Open Archive'], answer: 0, explanation: '“So that the copies are the only version left afterwards?”' },
     ] } }),
   // Chapter IV — the Artificers’ Guild (sentence builder)
   X({ id: 'mg_guild', title: 'The Guild’s Work Orders', setting: 'workbench', ability: 'GRM', skillTags: ['word order', 'passives', 'relative clauses'],

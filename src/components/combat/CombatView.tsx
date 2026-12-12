@@ -7,11 +7,14 @@ import { buildBreakdown, resolveCheck } from '../../engine/checks';
 import { rollD20 } from '../../engine/dice';
 import { abilityModifier, performanceBonus, ABILITY_INFO } from '../../engine/abilities';
 import { applyEffects, consumeItem, recordLanguage } from '../../engine/state';
-import type { AbilityKey, CheckResult, QuickQuestion, SpellDef, ChallengeResult, GameState } from '../../types';
+import type { AbilityKey, Cefr, CheckResult, QuickQuestion, SpellDef, ChallengeResult, GameState } from '../../types';
 import { Breakdown, RollResult } from '../dice/CheckPanel';
 import { Portrait, seedOf } from '../art/Portrait';
 import { speakLines } from '../../utils/audio';
+import { ChoiceList } from '../exercises/Choices';
+import { LEVEL_LABEL, LISTENING_ENABLED, hashStr, optionId, optionIndexById } from '../../engine/levels';
 import { Die } from '../dice/Die';
+import { localize } from '../../engine/narrative';
 
 type ActionKind = 'attack' | 'spell' | 'persuade' | 'investigate' | 'escape';
 interface Pending {
@@ -19,7 +22,8 @@ interface Pending {
   ability: AbilityKey;
   spell?: SpellDef;
   questions: QuickQuestion[];
-  picks: (number | null)[];
+  picks: (string | null)[];
+  level?: Cefr;
   phase: 'questions' | 'preview' | 'rolled' | 'damage';
   perf?: number;
   result?: CheckResult;
@@ -59,20 +63,23 @@ export function CombatView() {
       if ((c.cooldowns[spell.id] ?? 0) > 0) { toast(`${spell.name} is recovering.`, 'bad'); return; }
     }
     const pool = spell ? spell.pool : kind === 'persuade' ? 'SPK' : kind === 'investigate' ? 'INF' : kind === 'escape' ? 'UND' : ability;
-    const questions = drawQuestions(pool, 2, seedBase + kind.length * 13 + (spell?.id.length ?? 0));
-    setPending({ kind, ability, spell, questions, picks: questions.map(() => null), phase: 'questions' });
+    const level = teacher.cefr;
+    const questions = drawQuestions(pool, 2, seedBase + kind.length * 13 + (spell?.id.length ?? 0) + hashStr(String(g.seed ?? g.startedAt)) % 997, level);
+    setPending({ kind, ability, spell, questions, picks: questions.map(() => null), phase: 'questions', level });
   };
 
   /** Records the mini challenge in the language log (mastery from answers only). */
   const submitQuestions = () => {
     if (!pending) return;
-    const score = pending.questions.reduce((s, q, i) => s + (pending.picks[i] === q.answer ? 1 : 0), 0);
+    const ok = (q: QuickQuestion, id: string | null) => id !== null && id === optionId(q.options[q.answer]);
+    const score = pending.questions.reduce((s, q, i) => s + (ok(q, pending.picks[i]) ? 1 : 0), 0);
     const acc = score / pending.questions.length;
     const perf = performanceBonus(acc, teacher.bonusTable);
     const r: ChallengeResult = {
       exerciseId: `combat:${node.id}:${c.round}:${pending.kind}:${Date.now()}`, ability: pending.spell ? pending.spell.ability : pending.ability,
       score, total: pending.questions.length, accuracy: acc, bonus: perf, assessment: 'auto', skillTags: ['combat challenge'], at: Date.now(), chapter: g.chapter,
-      items: pending.questions.map((q, i) => ({ prompt: q.prompt, given: pending.picks[i] === null ? '—' : q.options[pending.picks[i]!], correct: pending.picks[i] === q.answer, expected: q.options[q.answer], explanation: q.explanation })),
+      level: pending.level,
+      items: pending.questions.map((q, i) => ({ prompt: q.prompt, given: pending.picks[i] === null ? '—' : q.options[optionIndexById(q, pending.picks[i])] ?? '—', correct: ok(q, pending.picks[i]), expected: q.options[q.answer], explanation: q.explanation })),
     };
     mutate((s) => {
       let n = recordLanguage(s, r);
@@ -253,7 +260,7 @@ export function CombatView() {
         <div className="pending">
           <h4>{pending.spell ? `${pending.spell.name} — ${pending.spell.challenge}` : pending.kind === 'attack' ? `Attack with ${ABILITY_INFO[pending.ability].name}` : pending.kind[0].toUpperCase() + pending.kind.slice(1)}</h4>
           {pending.phase === 'questions' && (
-            <QuickQs qs={pending.questions} picks={pending.picks} onPick={(i, v) => setPending({ ...pending, picks: pending.picks.map((x, j) => (j === i ? v : x)) })} onSubmit={submitQuestions} onCancel={() => setPending(null)} />
+            <QuickQs qs={pending.questions} picks={pending.picks} onPick={(i, v) => setPending({ ...pending, picks: pending.picks.map((x, j) => (j === i ? v : x)) })} onSubmit={submitQuestions} onCancel={() => setPending(null)} seed={seedBase + hashStr(pending.kind + pending.questions[0]?.prompt)} level={pending.level} />
           )}
           {pending.phase === 'preview' && (
             <>
@@ -266,28 +273,21 @@ export function CombatView() {
         </div>
       )}
 
-      <details className="combat-log"><summary>Battle log ({c.log.length})</summary><ol>{c.log.map((l, i) => <li key={i}>{l}</li>)}</ol></details>
+      <details className="combat-log"><summary>Battle log ({c.log.length})</summary><ol>{c.log.map((l, i) => <li key={i}>{localize(l)}</li>)}</ol></details>
     </div>
   );
 }
 
-function QuickQs({ qs, picks, onPick, onSubmit, onCancel }: { qs: QuickQuestion[]; picks: (number | null)[]; onPick: (i: number, v: number) => void; onSubmit: () => void; onCancel: () => void }) {
+function QuickQs({ qs, picks, onPick, onSubmit, onCancel, seed, level }: { qs: QuickQuestion[]; picks: (string | null)[]; onPick: (i: number, v: string) => void; onSubmit: () => void; onCancel: () => void; seed: number; level?: Cefr }) {
   const voice = useGame((s) => s.settings.voice);
   const rate = useGame((s) => s.settings.speechRate);
-  const order = useMemo(() => qs.map((q) => q.options.map((_, i) => i)), [qs]);
+  // listening is switched off: a spoken line is printed as a quotation instead
+  const shown = useMemo(() => qs.map((q) => (q.audio && !LISTENING_ENABLED ? { ...q, prompt: `You hear: “${q.audio}” — ${q.prompt.replace(/^Listen\.\s*/, '')}` } : q)), [qs]);
   return (
     <div className="q-list">
-      {qs.map((q, i) => (
-        <fieldset key={i} className="q">
-          <legend><span className="qn">{i + 1}</span> {q.prompt}</legend>
-          {q.audio && <button className="btn ghost small" onClick={() => speakLines([{ speaker: 'Voice', text: q.audio! }], { rate, volume: voice })}>▶ Play the spoken line (synthetic voice)</button>}
-          <div className="opts">
-            {order[i].map((oi) => (
-              <label key={oi} className={`opt ${picks[i] === oi ? 'on' : ''}`}><input type="radio" name={`cq${i}`} checked={picks[i] === oi} onChange={() => onPick(i, oi)} /><span>{q.options[oi]}</span></label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
+      {level && <p className="small muted">English level: {LEVEL_LABEL[level]}</p>}
+      {LISTENING_ENABLED && qs.some((q) => q.audio) && qs.map((q, i) => q.audio && <button key={i} className="btn ghost small" onClick={() => speakLines([{ speaker: 'Voice', text: q.audio! }], { rate, volume: voice })}>▶ Play line {i + 1} (synthetic voice)</button>)}
+      <ChoiceList qs={shown} seed={seed} picks={picks} name="cq" onPick={onPick} />
       <div className="row gap">
         <button className="btn ghost" onClick={onCancel}>Choose another action</button>
         <button className="btn primary" disabled={picks.some((p) => p === null)} onClick={onSubmit}>Answer</button>

@@ -8,6 +8,8 @@ import { formatClock, phaseLabel, hoursUntil } from '../engine/world';
 import { Journal } from '../components/journal/Journal';
 import { WorldMap } from '../components/map/WorldMap';
 import { DiceRoller, ProbabilityCalculator } from '../components/dice/DiceRoller';
+import { localize } from '../engine/narrative';
+import { LevelSelector } from '../components/ui/LevelSelector';
 
 const PANEL_TITLES: Record<Exclude<Panel, null>, string> = {
   sheet: 'Character sheet', map: 'Map of Ashenmoor', journal: 'Journal', inventory: 'Inventory', spellbook: 'Spellbook', dice: 'Dice tray', shop: 'Trader', craft: 'Workbench', people: 'People you have met',
@@ -86,7 +88,7 @@ export function Toasts() {
   const dismiss = useGame((s) => s.dismissToast);
   return (
     <div className="toasts" aria-live="polite">
-      {toasts.map((t) => <button key={t.id} className={`toast ${t.tone}`} onClick={() => dismiss(t.id)}>{t.text}</button>)}
+      {toasts.map((t) => <button key={t.id} className={`toast ${t.tone}`} onClick={() => dismiss(t.id)}>{localize(t.text)}</button>)}
     </div>
   );
 }
@@ -121,6 +123,7 @@ export function GameScreen() {
         <button className="brand" onClick={() => st.go('title')} title="Title screen">The Hollow Crown</button>
         <div className="top-bars"><Bars /></div>
         <Clock />
+        <div className="top-level" title="English level: changes the story text now and challenges from the next one"><LevelSelector compact note={false} /></div>
         <nav className="top-actions" aria-label="Game menu">
           <button className="icon-btn" onClick={st.saveManual} title="Save">Save</button>
           <button className="icon-btn" onClick={() => st.openPanel('map')} title="Map">Map</button>

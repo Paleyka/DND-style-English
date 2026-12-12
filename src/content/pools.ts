@@ -1,6 +1,7 @@
-import type { AbilityKey, QuickQuestion } from '../types';
+import type { AbilityKey, Cefr, QuickQuestion } from '../types';
+import { POOLS_A1, POOLS_C1 } from './pools_levels';
 
-// Short, self-contained B1–B2 items used by combat actions and spells.
+// Short, self-contained items used by combat actions and spells. POOLS = B1–B2; A1–A2 and C1 pools are in pools_levels.ts.
 // Each action draws two questions; accuracy → language performance bonus.
 export const POOLS: Partial<Record<AbilityKey, QuickQuestion[]>> = {
   VOC: [
@@ -52,7 +53,7 @@ export const POOLS: Partial<Record<AbilityKey, QuickQuestion[]>> = {
     { prompt: '“Only those who have been invited may enter, and nobody enters armed.” Who may enter?', options: ['Anyone unarmed', 'Invited people without weapons', 'Armed guests', 'Nobody'], answer: 1, explanation: 'Two conditions: invited AND unarmed.' },
   ],
   LIST: [
-    { prompt: 'Listen. What time did the speaker say the bells stopped?', options: ['At midnight', 'At thirteen minutes to twelve', 'At noon', 'At seven'], answer: 1, explanation: 'He said “thirteen minutes to twelve” — that is 11:47.', audio: 'The bells stopped at thirteen minutes to twelve. I remember, because I was counting.' },
+    { prompt: 'Listen. At what time did the bells stop, according to the speaker?', options: ['At a quarter past three', 'At seventeen minutes past three', 'At seventeen minutes to three', 'At three minutes past seven'], answer: 1, explanation: '“Seventeen minutes past three” = 03:17. “To three” would be 02:43.', audio: 'The bells stopped at seventeen minutes past three. I remember, because I was counting.' },
     { prompt: 'Listen. Where does the voice tell you to go?', options: ['Left, towards the river', 'Right, towards the lights', 'Back to the village', 'Up the tree'], answer: 0, explanation: 'It said “turn left and follow the river”.', audio: 'Don’t go towards the lights. Turn left and follow the river instead.' },
     { prompt: 'Listen. What does the enemy want?', options: ['Your gold', 'Your name', 'Your lantern', 'Your map'], answer: 1, explanation: 'It asked “tell me your name”.', audio: 'Keep your gold, little traveller. Just tell me your name.' },
     { prompt: 'Listen. How many guards are at the door?', options: ['One', 'Two', 'Three', 'None'], answer: 2, explanation: 'The speaker said there are three guards.', audio: 'There are three guards at the east door, but only two of them are awake.' },
@@ -69,13 +70,16 @@ export const POOLS: Partial<Record<AbilityKey, QuickQuestion[]>> = {
   ],
 };
 
-export function poolFor(ability: AbilityKey): QuickQuestion[] {
-  return POOLS[ability] ?? POOLS.VOC!;
+export const POOLS_BY_LEVEL: Record<Cefr, Partial<Record<AbilityKey, QuickQuestion[]>>> = { 'A1-A2': POOLS_A1, 'B1-B2': POOLS, C1: POOLS_C1 };
+
+export function poolFor(ability: AbilityKey, level: Cefr = 'B1-B2'): QuickQuestion[] {
+  const pools = POOLS_BY_LEVEL[level];
+  return pools[ability] ?? pools.VOC!;
 }
 
 /** Picks n distinct questions using a seeded walk so the same round always gives the same items. */
-export function drawQuestions(ability: AbilityKey, n: number, seed: number): QuickQuestion[] {
-  const pool = poolFor(ability);
+export function drawQuestions(ability: AbilityKey, n: number, seed: number, level: Cefr = 'B1-B2'): QuickQuestion[] {
+  const pool = poolFor(ability, level);
   const out: QuickQuestion[] = [];
   const used = new Set<number>();
   let s = (Math.abs(seed) % 2147483646) + 1;

@@ -38,18 +38,6 @@ export const EX_CH1: ExerciseDef[] = [
         'To persuade the reader to find the people who were removed and restore them at once',
         'To confess a crime and ask the reader to deliver the confession to the magistrate'],
         answer: 1, explanation: 'The writer warns about a future “Final Concordance” that would mean “nothing taken out can ever come back”, and asks the reader to stop it. Restoring people (C) and confessing (D) are not asked for.' },
-      { prompt: 'Why does the writer say “I do not trust the man I will be by then”?', options: [
-        'He expects that he will forget the details of what happened that winter',
-        'He fears that he will one day support the very thing he is warning against',
-        'He believes that the courier will betray him before the note is delivered',
-        'He suspects that the reader will be someone who works for his enemies'],
-        answer: 1, explanation: 'He worries that, in twenty years, he may no longer believe the changes were temporary — and may want to make them permanent.' },
-      { prompt: 'How does the writer expect the Final Concordance to be described when it is proposed?', options: [
-        'As a dangerous experiment that only a few scholars really understand',
-        'As a way of finally ending a long and painful disagreement',
-        'As a punishment for the people who started the war',
-        'As a temporary measure that can be changed later'],
-        answer: 1, explanation: '“It will sound like peace. It will be presented as the end of the argument.”' },
       { prompt: 'Why might the writer have chosen a reader “the bells do not know”?', options: [
         'Such a reader cannot be identified, so the writer’s name will stay secret',
         'Such a reader has no record to lose and may be freer to refuse',
@@ -61,16 +49,12 @@ export const EX_CH1: ExerciseDef[] = [
   // ── 2. Tavern guest register — matching information (≈160 words) ──
   X({ id: 'ex_register', title: 'The Guest Register', setting: 'book', ability: 'READ', skillTags: ['matching information', 'paraphrase', 'scanning'],
     narrativeFrame: 'Elara has gone to the cellar. The register lies open on the bar, and nobody is watching it.',
-    instructions: 'Match each description to the correct room. The descriptions use different words from the register, so read for meaning.',
+    instructions: 'Match each description to the correct room. There are more rooms than descriptions. The descriptions use different words from the register, so read for meaning.',
     documents: ['doc_register'], vocabulary: ['register', 'ledger'],
     body: { type: 'matching', pairs: [
-      { left: 'A guest who has not yet paid, and whose landlady has doubts', right: 'Room 4' },
-      { left: 'A guest who asked for information and did not receive it', right: 'Room 5' },
-      { left: 'A room that cannot be let because of damage', right: 'Room 6' },
+      { left: 'A guest who asked the inn for information and was refused', right: 'Room 5' },
       { left: 'A room someone is clearly using although no guest is recorded', right: 'Room 7' },
-      { left: 'A guest who has paid ahead for a stay with no fixed end', right: 'Room 9' },
-      { left: 'A guest who was not satisfied with part of the building', right: 'Room 2' },
-    ] } }),
+    ], distractors: ['Room 2', 'Room 4', 'Room 6', 'Room 9'] } }),
 
   // ── 3. Listening at the stairs ──
   X({ id: 'ex_r7_listen', title: 'Voices Behind Room Seven', setting: 'book', ability: 'LIST', skillTags: ['listening for implication', 'speaker attitude', 'reference'],
@@ -93,18 +77,6 @@ export const EX_CH1: ExerciseDef[] = [
         'The bell answered him, but too quietly for anyone to hear',
         'The bell recognised his voice and refused to help him escape'],
         answer: 1, explanation: '“It stopped for me. As if I’d said something it had already decided was false.” It hummed for other people, so it was not simply broken (A).' },
-      { prompt: 'How does Elara feel about the man, judging by her first line?', options: [
-        'Irritated by the risk, but concerned for his health',
-        'Angry that he has eaten all of her food again',
-        'Afraid of him and eager for him to leave the inn',
-        'Indifferent, because she is only doing her job'],
-        answer: 0, explanation: 'She complains (“if you are going to hide in my inn…”), but the complaint is about him not eating — she cares.' },
-      { prompt: '“She just couldn’t say anything after it” suggests that Lysa…', options: [
-        'was too angry with her husband to talk about him',
-        'remembers his name but cannot recall anything else about him',
-        'has agreed with Elara not to mention him in public',
-        'did not want the soldiers to hear what she was saying'],
-        answer: 1, explanation: 'She can say the name, but nothing more — her memory of him has faded.' },
       { prompt: 'Why does the man think the soldier cannot find him yet?', options: [
         'Because Elara has hidden his name in a second register',
         'Because the soldier’s list depends on the same fading record',
@@ -144,12 +116,8 @@ export const EX_CH1: ExerciseDef[] = [
     instructions: 'For each statement choose TRUE (the text says this), FALSE (the text says the opposite) or NOT GIVEN (the text does not say). Then compare it with what you already know.',
     documents: ['doc_statement'],
     body: { type: 'mcq', questions: [
-      { prompt: 'Elara was already asleep when the bells stopped.', options: TFNG, answer: 0, explanation: 'She went to bed at about one and was “woken by the silence” — she was asleep before it happened (03:17).' },
       { prompt: 'Fewer customers than normal came to the inn that night.', options: TFNG, answer: 0, explanation: '“The inn was quieter than usual because the rain had kept the carters away.”' },
-      { prompt: 'Thomas Reed used to drink at the inn every evening.', options: TFNG, answer: 1, explanation: 'He came “sometimes”, not every evening.' },
       { prompt: 'Thomas had told Elara that the chapel clock needed repair.', options: TFNG, answer: 2, explanation: 'She “assumed” he was busy with the clock; she does not say he told her anything.' },
-      { prompt: 'Pell personally confirmed to the magistrate that he saw nothing.', options: TFNG, answer: 1, explanation: 'Elara reports what Pell “tells me” — the magistrate did not hear it from Pell himself.' },
-      { prompt: 'According to the statement, nobody has used Room Seven recently.', options: TFNG, answer: 0, explanation: 'That is what the statement says (“stood empty since the spring”) — whether it is honest is another question. Compare it with the register.' },
     ] } }),
 
   // ── 7. Merchant's contract — sentence completion (≈200 words) ──
@@ -158,11 +126,7 @@ export const EX_CH1: ExerciseDef[] = [
     instructions: 'Complete each sentence with ONE or TWO words from the contract.',
     documents: ['doc_contract'], vocabulary: ['collateral', 'waive', 'inherit', 'seize'],
     body: { type: 'gapfill', items: [
-      { before: 'The money was originally lent so that Edwin could buy', after: '.', answers: ['wool'], explanation: '“…for the purchase of wool.”' },
-      { before: 'If the debt is not paid, Osric may take the stall, but only up to the', after: 'of the debt.', answers: ['value'], explanation: '“…to the value of the debt, and no more.”' },
       { before: 'If Edwin dies, the person who', after: 'the stall becomes responsible for the debt.', answers: ['inherits'], explanation: '“…the debt shall pass to whoever inherits the stall.”' },
-      { before: 'Instead of repaying, an heir may choose to', after: 'the stall.', answers: ['give up'], explanation: '“…or give up the stall.”' },
-      { before: 'A waiver needs the signatures of', after: 'and must be registered.', answers: ['both parties', 'both'], explanation: '“A waiver must be signed by both parties and registered.”' },
       { before: 'Once a waiver is registered, it cannot be', after: '.', answers: ['withdrawn'], explanation: '“…it cannot be withdrawn once registered.” This matters: Beatrice says the debt was waived.' },
     ] } }),
 
@@ -228,18 +192,6 @@ export const EX_CH1: ExerciseDef[] = [
         'M. had written to say that she would not be returning home',
         'The soldiers had come back to the village and taken the garden'],
         answer: 1, explanation: 'In B, officials say the house has “no registered owner” and the deed is “not in the record”. In A, “nobody will take it”.' },
-      { prompt: 'In letter B, why did the writer sign the papers?', options: [
-        'She was persuaded that M. had already agreed to them',
-        'She was afraid of what would happen to other people',
-        'She had been offered money for the house and garden',
-        'She no longer believed that the deed was genuine'],
-        answer: 1, explanation: '“…because they made it clear what would happen to the others if I did not.” She did not believe the claim about M. (A).' },
-      { prompt: 'The phrase “Come home when you can — but only when you can” (letter A) suggests the writer…', options: [
-        'is annoyed that M. has not visited the village recently',
-        'wants M. to return, but not at the cost of her safety or work',
-        'believes M. will never be allowed to leave the capital',
-        'is giving M. a deadline for returning to the house'],
-        answer: 1, explanation: 'Warm, but careful: “only when you can” removes pressure.' },
       { prompt: 'What links the two letters most clearly to the present day?', options: [
         'The blue flowers by the step, which someone still replaces',
         'The soldiers, who have returned to Blackhollow this week',
@@ -251,15 +203,12 @@ export const EX_CH1: ExerciseDef[] = [
   // ── 13. Chapel records — matching headings ──
   X({ id: 'ex_records_headings', title: 'The Registers of Blackhollow', setting: 'book', ability: 'READ', skillTags: ['matching headings', 'skimming for main idea'],
     narrativeFrame: 'Sister Agnes opens five registers at the marked pages. “Tell me what each of these entries is really about,” she says. “Not what it says. What it is about.”',
-    instructions: 'Match each entry (A–E) to the heading that best describes its main point. Use each heading once.',
+    instructions: 'Read all five entries. Then match entries A and E to the heading that best describes the main point of each. Three headings are not needed.',
     documents: ['doc_records'],
     body: { type: 'matching', pairs: [
       { left: 'Entry A', right: 'An identity hidden on purpose by an official' },
-      { left: 'Entry B', right: 'A record that is disappearing from the page' },
-      { left: 'Entry C', right: 'Deaths acknowledged, but the dead left unnamed' },
-      { left: 'Entry D', right: 'Property removed from the record with permission' },
-      { left: 'Entry E', right: 'An early warning that went unnoticed' },
-    ] } }),
+      { left: 'Entry E', right: 'An early warning that nobody acted on' },
+    ], distractors: ['A record that is disappearing from the page', 'Deaths acknowledged, but the dead left unnamed', 'Property removed from the record with permission'] } }),
 
   // ── 14. Chapel records — short answers ──
   X({ id: 'ex_records_short', title: 'Agnes’s Questions', setting: 'book', ability: 'READ', skillTags: ['short answers', 'scanning', 'reading for detail'],
@@ -267,8 +216,6 @@ export const EX_CH1: ExerciseDef[] = [
     instructions: 'Answer each question with NO MORE THAN THREE words from the registers.',
     documents: ['doc_records'],
     body: { type: 'gapfill', items: [
-      { before: 'Who witnessed Thomas Reed’s marriage?', after: '', answers: ['e. fenwick', 'e fenwick', 'fenwick', 'elara fenwick'], explanation: 'Entry B: “Witnessed by E. Fenwick.”' },
-      { before: 'What was Thomas Reed’s job before his marriage?', after: '', answers: ['soldier', 'soldier retired', 'retired soldier', 'a soldier'], explanation: 'Entry B: “soldier retired”.' },
       { before: 'Whose decision kept the names of the dead of Graven out of the register?', after: '', answers: ['royal decree', 'the king', 'the king’s', 'king', 'by royal decree'], explanation: 'Entry C: “names withheld by royal decree”.' },
       { before: 'What did Thomas say was causing the clock to run slow?', after: '', answers: ['the bell', 'bell'], explanation: 'Entry E: “he says it is the bell, not the clock.”' },
     ] } }),
@@ -285,18 +232,6 @@ export const EX_CH1: ExerciseDef[] = [
       { speaker: 'Gareth', text: 'I didn’t say all that to Hale. He seemed so sure already. And Hester was standing right there.', voiceHint: 'low' },
     ] },
     body: { type: 'mcq', questions: [
-      { prompt: 'Why did Gareth give the magistrate an incomplete account?', options: [
-        'The magistrate’s question led him towards one answer, and he felt pressure',
-        'He had been paid by the soldiers to say that they had taken Willem',
-        'He did not see the end of the event because it was too dark',
-        'He wanted to protect Willem from being followed into the woods'],
-        answer: 0, explanation: '“That’s what he asked me… He seemed so sure already. And Hester was standing right there.”' },
-      { prompt: 'Which detail most strongly suggests that Willem planned to leave?', options: [
-        'He spoke to the soldiers for some time',
-        'He took his best boots with him',
-        'He walked along the north road at night',
-        'One of the soldiers laughed at him'],
-        answer: 1, explanation: 'Carrying his good boots suggests preparation for a long walk — a plan, not an abduction.' },
       { prompt: 'What is the most likely purpose of the paper Willem showed?', options: [
         'It allowed him to pass the soldiers without being detained',
         'It proved that he was an officer in the Concord army',
@@ -332,24 +267,12 @@ export const EX_CH1: ExerciseDef[] = [
       { speaker: 'Thomas', text: 'I came here because Elara’s family has always known what to do with people the bells don’t want.', voiceHint: 'low' },
     ] },
     body: { type: 'mcq', questions: [
-      { prompt: 'Why did Thomas accept the removal of his evidence twenty-seven years ago?', options: [
-        'He was exhausted, and he was given something in return',
-        'He no longer believed that his evidence was accurate',
-        'He was threatened with prison if he refused to cooperate',
-        'He wanted to protect his commander from punishment'],
-        answer: 0, explanation: '“I was tired, and they gave me a pension.”' },
       { prompt: 'What caused the conflict in the record three weeks ago?', options: [
         'Thomas gave new evidence about Graven at the chapel',
         'His old evidence returned and contradicted the official account',
         'The official record about Graven was changed again by decree',
         'Thomas’s pension was stopped and his name was struck out'],
         answer: 1, explanation: 'The returned testimony said Graven was inhabited; the official record said it was empty.' },
-      { prompt: 'According to Thomas, what happened three nights ago?', options: [
-        'Soldiers came to arrest him and he escaped to the inn',
-        'The bell resolved the contradiction by removing his version',
-        'He decided to withdraw his evidence for a second time',
-        'The clock broke and stopped the bells from ringing'],
-        answer: 1, explanation: '“It kept the official record and dropped mine — and me with it.” The clock stopping was a result, not a cause.' },
       { prompt: 'What does Thomas imply about Elara’s family?', options: [
         'They have helped people in his situation before',
         'They work secretly for the Royal Concord',
@@ -376,12 +299,6 @@ export const EX_CH1: ExerciseDef[] = [
     narrativeFrame: 'Fenn hands you a notebook stained with three kinds of acid. “Tell me what you think I found,” he says. “Then I’ll tell you if you’re right.”',
     instructions: 'Read Fenn’s notes in the questions and choose the best conclusion.',
     body: { type: 'mcq', questions: [
-      { prompt: 'Note 1: “I said a false sentence to the fragment while ten neighbours agreed with me aloud. It hummed. I said a true one alone. Nothing.” What does this suggest?', options: [
-        'The alloy can tell true statements from false ones',
-        'The alloy responds to how many people agree, not to accuracy',
-        'The alloy only works when it is part of a whole bell',
-        'The alloy reacts to loud voices rather than quiet ones'],
-        answer: 1, explanation: 'A false sentence with agreement made it hum; a true one without agreement did not.' },
       { prompt: 'Note 2: “Two groups said opposite things at once. The fragment went cold for an hour.” What would explain the stopped bells?', options: [
         'The bells were damaged by being struck too often',
         'The bells were overloaded by records that contradicted each other',
@@ -407,12 +324,6 @@ export const EX_CH1: ExerciseDef[] = [
         'will receive money to find a safer place to live',
         'must report to the capital once the ceremony is over'],
         answer: 1, explanation: 'Combined with the next line (“Refusal is not anticipated”), “offered” is a polite word for a command.' },
-      { prompt: '“Refusal is not anticipated.” The writer means that…', options: [
-        'nobody is expected to want to refuse',
-        'refusing will not be accepted',
-        'refusals must be written down',
-        'soldiers should not ask for permission'],
-        answer: 1, explanation: 'Official understatement: refusal is not an option.' },
       { prompt: '“Persons assisting the unregistered will be noted.” Who should be most worried by this sentence?', options: [
         'Travellers who have lost their papers on the road',
         'People like Elara who shelter those without records',

@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { useGame, adventureOf, DEFAULT_TEACHER } from '../stores/game';
 import { ABILITY_INFO } from '../engine/abilities';
-import { ABILITY_KEYS, type AbilityKey, type CharacterDef, type Cefr, type RollMode } from '../types';
+import { ABILITY_KEYS, type AbilityKey, type CharacterDef, type RollMode } from '../types';
 import { ITEMS, DEFAULT_ADVENTURE } from '../content';
 import { formatClock } from '../engine/world';
 import { validateOverride } from '../engine/overrides';
 import { ExerciseView } from '../components/exercises/ExerciseView';
+import { LevelSelector } from '../components/ui/LevelSelector';
+import { LEVEL_LABEL } from '../engine/levels';
 import { LanguageReport } from './Reports';
+import { localize } from '../engine/narrative';
 
 const sample: CharacterDef = {
   id: 'my-hero', name: 'New Adventurer', placeholder: true, portraitTint: '#5A3A2A', characterClass: 'Wandering Scribe',
@@ -61,7 +64,7 @@ export function TeacherScreen() {
         {tab === 'gallery' && <Gallery />}
         {tab === 'chars' && <Chars />}
         {tab === 'progress' && (g ? <LanguageReport g={g} /> : <p>No game in progress.</p>)}
-        {tab === 'log' && (g ? <ol className="log-list">{[...g.log].reverse().slice(0, 200).map((l, i) => <li key={i} className={l.kind}><span className="muted small">{new Date(l.at).toLocaleTimeString()} · {l.kind}</span> {l.text}</li>)}</ol> : <p>No game in progress.</p>)}
+        {tab === 'log' && (g ? <ol className="log-list">{[...g.log].reverse().slice(0, 200).map((l, i) => <li key={i} className={l.kind}><span className="muted small">{new Date(l.at).toLocaleTimeString()} · {l.kind}</span> {localize(l.text)}</li>)}</ol> : <p>No game in progress.</p>)}
         <button className="btn primary" onClick={() => st.go(g && !g.ending ? 'game' : 'title')}>Back</button>
       </div>
     </main>
@@ -74,9 +77,13 @@ function Config() {
   const [pin, setPin] = useState('');
   return (
     <section className="panel">
-      <label className="field">English level (changes the texts and questions, not the DCs)
-        <select value={t.cefr} onChange={(e) => st.setTeacher({ cefr: e.target.value as Cefr })}><option value="A1-A2">A1–A2 (simplified)</option><option value="B1-B2">B1–B2 (default)</option><option value="C1-C2">C1–C2 (advanced)</option></select>
-      </label>
+      <div className="field"><span>English level (changes texts, questions and word banks — not DCs, enemies or dice)</span>
+        <LevelSelector />
+        {st.game?.stage && (st.game.stage.step === 'exercise' || st.game.stage.step === 'recovery') && (st.game.stage.level ?? t.cefr) !== t.cefr && (
+          <p className="notice small">The current challenge (“{st.game.stage.exerciseId}”) is at {LEVEL_LABEL[st.game.stage.level ?? 'B1-B2']}.{' '}
+            <button className="btn tiny" onClick={() => { st.restartChallengeAtLevel(); st.toast(`Challenge restarted at ${LEVEL_LABEL[t.cefr]}.`, 'good'); }}>Restart it at {LEVEL_LABEL[t.cefr]}</button></p>
+        )}
+      </div>
       <label className="field">DC adjustment for story checks <b>{t.dcOffset > 0 ? '+' : ''}{t.dcOffset}</b>
         <input type="range" min={-5} max={5} value={t.dcOffset} onChange={(e) => st.setTeacher({ dcOffset: +e.target.value })} />
       </label>

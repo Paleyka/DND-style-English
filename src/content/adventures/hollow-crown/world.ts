@@ -522,3 +522,25 @@ export const GLOSSARY: Record<string, string> = {
   unsupported: '(of a claim) not backed by any evidence.',
   watermark: 'A faint design made in paper that you can see when you hold it up to the light.',
 };
+
+/** One example sentence per glossary term (B1–B2; other levels in narrative/world_lore.ts). */
+export const GLOSSARY_EXAMPLES: Record<string, string> = {
+  concordance: 'When the bells fell silent, the Concordance stopped recording anything.',
+  uncounted: 'The Uncounted live in the woods, where nobody writes down their names.',
+  testimony: 'His testimony about Graven was removed and returned years later.',
+  collateral: 'Her stall was the collateral for the loan.',
+  waive: 'The lender agreed to waive the debt, so nothing was owed.',
+  inherit: 'Did she inherit the debt along with the stall?',
+  seize: 'Osric threatened to seize the stall by noon.',
+  compensation: 'The family never received any compensation for their house.',
+  claim: 'The report claims that agitators are responsible, but gives no proof.',
+  register: 'The marriage had disappeared from the chapel register.',
+  ledger: 'Elara writes every payment in her ledger.',
+  alloy: 'The bells are cast from a special alloy.',
+  custody: 'Witnesses are being taken into “protective custody”.',
+  guardian: 'A child may travel with a guardian.',
+  exclusion: 'The exclusion orders removed names from the record.',
+  consent: 'Some of the excluded gave their consent; others did not.',
+  unsupported: 'Three claims in the report are unsupported.',
+  watermark: 'Hold the note up to the window and you can see the watermark.',
+};
