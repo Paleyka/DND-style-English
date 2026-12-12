@@ -142,6 +142,7 @@ export function ReportScreen() {
         {tab === 'adv' ? <AdventureReport g={g} /> : <LanguageReport g={g} />}
         <div className="row gap wrap">
           <button className="btn primary" onClick={() => st.go(g.ending ? 'ending' : 'game')}>Back</button>
+          <button className="btn" onClick={() => st.go('achievements')}>Achievements</button>
           {g.ending && <button className="btn ghost" onClick={() => st.go('select')}>Play again with another character</button>}
         </div>
       </div>

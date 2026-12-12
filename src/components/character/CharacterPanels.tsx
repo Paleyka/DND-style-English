@@ -10,6 +10,7 @@ import { ItemArt } from '../art/ItemIcon';
 import { SLOT_KEYS, SLOT_LABEL } from '../../engine/inventory';
 import { playerAC } from '../../engine/combat';
 import { localize } from '../../engine/narrative';
+import { PlayerTitle } from '../achievements/Achievements';
 
 export function Bars() {
   const g = useGame((s) => s.game)!;
@@ -45,6 +46,7 @@ export function CharacterPanel() {
         <Portrait tint={c.portraitTint} seed={seedOf(c.id)} src={c.portrait} focus={c.portraitFocus} label={c.name} size={84} placeholder={c.placeholder} />
         <div>
           <h2>{c.name}</h2>
+          <PlayerTitle />
           <p className="muted small">{c.characterClass}</p>
           <InspirationTokens n={g.inspiration} />
         </div>
@@ -115,7 +117,9 @@ export function CharacterSheet() {
         <Portrait tint={c.portraitTint} seed={seedOf(c.id)} src={c.portrait} focus={c.portraitFocus} label={c.name} size={140} placeholder={c.placeholder} />
         <div>
           <h2>{c.name}</h2>
+          <PlayerTitle />
           <p>{c.characterClass} · Level {levelForXp(g.xp)}</p>
+          <button className="btn small ghost" onClick={() => useGame.getState().go('achievements')}>Achievements & titles</button>
           <p className="muted">{localize(c.biography)}</p>
           <InspirationTokens n={g.inspiration} />
         </div>

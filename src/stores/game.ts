@@ -14,14 +14,16 @@ import { makeSave, readStore, validateSave, writeStore, type Store } from '../en
 import { levelForXp } from '../engine/abilities';
 import { audio } from '../utils/audio';
 import { LEVEL_LABEL, normalizeLevel } from '../engine/levels';
+import { bus } from '../engine/bus';
+import { craftEvent } from '../engine/achievementEvents';
 
-export type Screen = 'title' | 'intro' | 'select' | 'game' | 'ending' | 'report' | 'compendium' | 'howto' | 'settings' | 'teacher' | 'dice' | 'archive';
+export type Screen = 'title' | 'intro' | 'select' | 'game' | 'ending' | 'report' | 'compendium' | 'howto' | 'settings' | 'teacher' | 'dice' | 'archive' | 'achievements';
 export type Panel = null | 'sheet' | 'map' | 'journal' | 'inventory' | 'spellbook' | 'dice' | 'shop' | 'craft' | 'people';
 
 export const DEFAULT_TEACHER: TeacherConfig = {
   cefr: 'B1-B2', dcOffset: 0, bonusTable: [0, 2, 4, 5], hints: true, glossary: true, combatEnabled: true,
   transcript: 'after', replayLimit: 0, openAssessment: 'self', showAnswerKeys: false,
-  timers: true, encounterRate: 1, hintCostMp: 1,
+  timers: true, encounterRate: 1, hintCostMp: 1, lexiconMode: 'assisted', learnedRequiresRevision: false,
 };
 export const DEFAULT_SETTINGS: Settings = {
   textSize: 'm', reducedMotion: false, skipDice: false, music: 0.5, ambience: 0.6, sfx: 0.7, voice: 0.9,
@@ -84,6 +86,7 @@ interface Actions {
   buyFrom(shop: string, id: string, price: number): void;
   sell(id: string): void;
   craft(recipeId: string): void;
+  markLexiconAssist(): void;
   dropItem(id: string): void;
   dismissLoot(): void;
   finishActivity(won: boolean, summary: string): void;
@@ -181,9 +184,11 @@ export const useGame = create<GameStore>((set, get) => {
       g.log = [...g.log, { at: Date.now(), kind: 'item', text: 'Phoenix Essence shattered: you rise at full strength.' }];
       setTimeout(() => get().toast('Phoenix Essence shatters — you rise at full HP!', 'good'), 0);
     }
+    const prev = get().game;
     set({ game: g });
     if (g.hp <= 0 && !g.ending) set({ fallen: true });
     persist();
+    bus.state(prev, g);                    // achievements read the real change, never a UI click
   };
 
   const notify = (msgs: string[] | undefined, levelUp?: number) => {
@@ -346,6 +351,8 @@ export const useGame = create<GameStore>((set, get) => {
     submitExercise: (r) => {
       let g = get().game;
       if (!g || !g.stage) return;
+      // the Lexicon was used during this challenge (Assisted Challenge mode): reported as assisted, never as independent
+      if (g.stage.lexiconAssist) r = { ...r, assisted: true, hintsUsed: (r.hintsUsed ?? 0) + 1 };
       g = recordLanguage(g, r);
       if (r.provisional || r.assessment === 'pending' || (r.assessment === 'self')) {
         const ex = adventureOf(g).exercises[r.exerciseId];
@@ -635,7 +642,18 @@ export const useGame = create<GameStore>((set, get) => {
       const r = craftItem(g, rec, DEFS);
       get().toast(r.message, r.ok ? 'good' : 'bad');
       if (r.ok) audio.play('brew');
-      if (r.ok) setGame({ ...r.state, clock: r.state.clock + 1, log: [...r.state.log, { at: Date.now(), kind: 'item', text: r.message }] });
+      if (r.ok) {
+        const serial = (r.state.vars?._crafts ?? 0) + 1;
+        const ns = { ...r.state, clock: r.state.clock + 1, vars: { ...r.state.vars, _crafts: serial }, log: [...r.state.log, { at: Date.now(), kind: 'item' as const, text: r.message }] };
+        setGame(ns);
+        const out = (rec as unknown as { output?: { id: string } | string; result?: string }).output;
+        bus.emit([craftEvent(ns, rid, typeof out === 'string' ? out : out?.id ?? (rec as unknown as { result?: string }).result, ITEMS, serial)]);
+      }
+    },
+    markLexiconAssist: () => {
+      const g = get().game;
+      if (!g?.stage || (g.stage.step !== 'exercise' && g.stage.step !== 'recovery') || g.stage.lexiconAssist) return;
+      setGame({ ...g, stage: { ...g.stage, lexiconAssist: true } });
     },
     dropItem: (id) => {
       // never silently delete: dropping moves the item to the stash

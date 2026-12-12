@@ -9,3 +9,9 @@ release/
 .DS_Store
 .vscode/
 .idea/
+
+# secrets (translation proxy credentials live only on the server)
+.env
+.env.*
+!.env.example
+server/**/.env

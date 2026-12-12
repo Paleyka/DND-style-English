@@ -562,6 +562,8 @@ export interface TeacherConfig {
   encounterRate?: number;         // 0..2 multiplier for random encounters (default 1)
   hintCostMp?: number;            // MP cost of a hint (default 1)
   exerciseOverrides?: Record<string, unknown>;  // teacher-supplied replacement exercises (JSON)
+  lexiconMode?: 'free' | 'assisted' | 'independent';   // Lexicon during assessed challenges
+  learnedRequiresRevision?: boolean;                 // Lexicon: 'Learned' only through successful revision
 }
 
 export interface Settings {
@@ -694,6 +696,7 @@ export interface Stage {
   tier?: 'critical' | 'success' | 'partial' | 'failure' | 'complication';
   level?: Cefr;                   // language level locked when the challenge began
   restarts?: number;              // bumped when the teacher restarts the challenge at a new level
+  lexiconAssist?: boolean;        // the Lexicon translated something during this challenge
 }
 
 export interface SaveFile {

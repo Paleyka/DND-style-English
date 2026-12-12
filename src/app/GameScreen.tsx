@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useGame, adventureOf, type Panel } from '../stores/game';
 import { NodeView } from '../components/adventure/NodeView';
 import { CharacterPanel, WorldPanel, CharacterSheet, Spellbook, Bars } from '../components/character/CharacterPanels';
@@ -10,6 +10,7 @@ import { WorldMap } from '../components/map/WorldMap';
 import { DiceRoller, ProbabilityCalculator } from '../components/dice/DiceRoller';
 import { localize } from '../engine/narrative';
 import { LevelSelector } from '../components/ui/LevelSelector';
+import { LexiconButton } from '../components/lexicon/Lexicon';
 
 const PANEL_TITLES: Record<Exclude<Panel, null>, string> = {
   sheet: 'Character sheet', map: 'Map of Ashenmoor', journal: 'Journal', inventory: 'Inventory', spellbook: 'Spellbook', dice: 'Dice tray', shop: 'Trader', craft: 'Workbench', people: 'People you have met',
@@ -108,29 +109,61 @@ function Clock() {
 
 type MobileTab = 'story' | 'character' | 'journal' | 'inventory' | 'map';
 
+/** Side-panel layout survives reloads and new sessions. */
+const PANELS_KEY = 'hollow-crown:panels';
+function loadPanels(): { left: boolean; right: boolean } {
+  try { const o = JSON.parse(globalThis.localStorage?.getItem(PANELS_KEY) ?? 'null'); if (o && typeof o === 'object') return { left: o.left !== false, right: o.right !== false }; } catch { /* default layout */ }
+  return { left: true, right: true };
+}
+function savePanels(p: { left: boolean; right: boolean }) { try { globalThis.localStorage?.setItem(PANELS_KEY, JSON.stringify(p)); } catch { /* preference stays for this session */ } }
+
+/** The strip a collapsed panel leaves behind: always visible, the whole strip opens the panel. */
+function PanelRail({ side, label, onOpen }: { side: 'left' | 'right'; label: string; onOpen: () => void }) {
+  return (
+    <button className={`panel-rail ${side}`} onClick={onOpen} aria-expanded={false} aria-label={`Show ${label.toLowerCase()} panel`} title={`Show ${label.toLowerCase()} panel`}>
+      <span className="rail-arrow" aria-hidden="true">{side === 'left' ? '›' : '‹'}</span>
+      <span className="rail-label" aria-hidden="true">{label}</span>
+    </button>
+  );
+}
+
 export function GameScreen() {
   const st = useGame();
   const g = st.game;
   const [tab, setTab] = useState<MobileTab>('story');
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const [panels, setPanels] = useState(loadPanels);
+  const leftOpen = panels.left, rightOpen = panels.right;
+  const togglePanel = (side: 'left' | 'right') => setPanels((p) => { const n = { ...p, [side]: !p[side] }; savePanels(n); return n; });
   useEffect(() => { setTab('story'); }, [g?.nodeId]);
+  // side columns stick right under the top bar, whose height changes when its menu wraps
+  const gameRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = gameRef.current; const bar = root?.querySelector<HTMLElement>('.topbar');
+    if (!root || !bar) return;
+    const apply = () => root.style.setProperty('--topbar-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+    apply();
+    if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', apply); return () => window.removeEventListener('resize', apply); }
+    const ro = new ResizeObserver(apply); ro.observe(bar);
+    return () => ro.disconnect();
+  }, [!!g]);
   if (!g) return null;
   const pendingN = g.pending.filter((p) => p.teacherScore === undefined).length;
   return (
-    <div className={`game ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'}`}>
+    <div ref={gameRef} className={`game ${leftOpen ? '' : 'no-left'} ${rightOpen ? '' : 'no-right'}`}>
       <header className="topbar">
         <button className="brand" onClick={() => st.go('title')} title="Title screen">The Hollow Crown</button>
         <div className="top-bars"><Bars /></div>
         <Clock />
         <div className="top-level" title="English level: changes the story text now and challenges from the next one"><LevelSelector compact note={false} /></div>
         <nav className="top-actions" aria-label="Game menu">
+          <LexiconButton compact />
           <button className="icon-btn" onClick={st.saveManual} title="Save">Save</button>
           <button className="icon-btn" onClick={() => st.openPanel('map')} title="Map">Map</button>
           <button className="icon-btn" onClick={() => st.openPanel('journal')} title="Journal">Journal</button>
           <button className="icon-btn" onClick={() => st.openPanel('inventory')} title="Inventory">Bag</button>
           <button className="icon-btn" onClick={() => st.openPanel('spellbook')} title="Spellbook">Spells</button>
           <button className="icon-btn" onClick={() => st.openPanel('dice')} title="Dice">Dice</button>
+          <button className="icon-btn" onClick={() => st.go('achievements')} title="Achievements" aria-label="Achievements"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4h10v4a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 13v4M8 20h8M9 17h6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg></button>
           <button className="icon-btn" onClick={() => st.go('report')} title="Reports">Report</button>
           <button className="icon-btn" onClick={() => st.go('howto')} title="How to play">Rules</button>
           <button className="icon-btn" onClick={() => st.go('settings')} title="Settings">Settings</button>
@@ -139,15 +172,17 @@ export function GameScreen() {
       </header>
       <div className="layout">
         <div className={`col-left ${tab === 'character' ? 'm-show' : ''}`}>
-          <button className="collapse" onClick={() => setLeftOpen(!leftOpen)} aria-expanded={leftOpen} aria-label={leftOpen ? 'Hide character panel' : 'Show character panel'}>{leftOpen ? '‹' : '›'}</button>
-          {leftOpen && <CharacterPanel />}
+          {leftOpen ? <button className="collapse" onClick={() => togglePanel('left')} aria-expanded aria-controls="panel-character" aria-label="Hide character panel" title="Hide character panel">‹</button>
+            : <PanelRail side="left" label="Character" onOpen={() => togglePanel('left')} />}
+          <div id="panel-character" className="side-body" key={String(leftOpen)}><CharacterPanel /></div>
         </div>
         <main className={`col-main ${tab === 'story' ? 'm-show' : ''}`} id="main">
           <NodeView />
         </main>
         <div className={`col-right ${tab === 'journal' ? 'm-show' : ''}`}>
-          <button className="collapse" onClick={() => setRightOpen(!rightOpen)} aria-expanded={rightOpen} aria-label={rightOpen ? 'Hide journal panel' : 'Show journal panel'}>{rightOpen ? '›' : '‹'}</button>
-          {rightOpen && <WorldPanel />}
+          {rightOpen ? <button className="collapse" onClick={() => togglePanel('right')} aria-expanded aria-controls="panel-world" aria-label="Hide journal and map panel" title="Hide journal and map panel">›</button>
+            : <PanelRail side="right" label="Journal & Map" onOpen={() => togglePanel('right')} />}
+          <div id="panel-world" className="side-body" key={String(rightOpen)}><WorldPanel /></div>
         </div>
         <div className={`col-mobile ${tab === 'inventory' ? 'm-show' : ''}`}>{tab === 'inventory' && <section className="panel"><h2>Inventory</h2><InventoryView /></section>}</div>
         <div className={`col-mobile ${tab === 'map' ? 'm-show' : ''}`}>{tab === 'map' && <section className="panel"><h2>Map</h2><WorldMap /></section>}</div>

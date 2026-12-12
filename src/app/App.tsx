@@ -7,6 +7,8 @@ import { TeacherScreen } from './Teacher';
 import { GameScreen, Toasts } from './GameScreen';
 import { applyNarrativeLevel } from '../engine/narrative';
 import { DiceRoller, ProbabilityCalculator } from '../components/dice/DiceRoller';
+import { AchievementsScreen, AchievementToast } from '../components/achievements/Achievements';
+import { LexiconBook, SelectionMenu, useLexiconHotkey } from '../components/lexicon/Lexicon';
 
 function DiceScreen() {
   const go = useGame((s) => s.go);
@@ -28,6 +30,7 @@ export function App() {
   // One selector drives both layers: challenges (read per challenge) and narrative text (swapped here, before any child renders).
   const cefr = useGame((s) => s.teacher.cefr);
   applyNarrativeLevel(cefr);
+  useLexiconHotkey();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -45,7 +48,7 @@ export function App() {
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
   }, []);
 
-  if (screen === 'game' && !game) return <><TitleScreen /><Toasts /></>;
+  if (screen === 'game' && !game) return <><TitleScreen /><Toasts /><AchievementToast /><LexiconBook /></>;
   const view = (() => {
     switch (screen) {
       case 'title': return <TitleScreen />;
@@ -59,8 +62,9 @@ export function App() {
       case 'archive': return <ArchiveScreen />;
       case 'teacher': return <TeacherScreen />;
       case 'dice': return <DiceScreen />;
+      case 'achievements': return <AchievementsScreen />;
       case 'game': return <GameScreen />;
     }
   })();
-  return <><a className="sr-only skip" href="#main">Skip to the story</a>{view}<Toasts /></>;
+  return <><a className="sr-only skip" href="#main">Skip to the story</a>{view}<SelectionMenu /><LexiconBook /><Toasts /><AchievementToast /></>;
 }

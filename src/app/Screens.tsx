@@ -11,6 +11,8 @@ import { LevelSelector } from '../components/ui/LevelSelector';
 import { readStore } from '../engine/save';
 import { evalCond } from '../engine/checks';
 import { INTRO, HOWTO } from '../content/ui_text';
+import { EndTitle } from '../components/achievements/Achievements';
+import { LexiconButton } from '../components/lexicon/Lexicon';
 
 export function TitleScreen() {
   const st = useGame();
@@ -27,6 +29,8 @@ export function TitleScreen() {
           <button className="btn primary big" onClick={() => begin(() => st.go('intro'))}>Begin Adventure</button>
           <button className="btn big" disabled={!st.game || !!st.game.ending} onClick={() => begin(st.continueGame)}>Continue Journey{st.game && !st.game.ending ? ` — ${st.game.character.name}, ch. ${st.game.chapter}` : ''}</button>
           <button className="btn" onClick={() => st.go('compendium')}>Character Compendium</button>
+          <button className="btn" onClick={() => st.go('achievements')}>Achievements</button>
+          <LexiconButton className="btn" />
           <button className="btn" onClick={() => st.go('howto')}>How to Play</button>
           <button className="btn" onClick={() => st.go('settings')}>Settings</button>
           <div className="row gap wrap">
@@ -252,6 +256,7 @@ export function EndingScreen() {
       <div className="prose-col">
         <p className="story-loc">Ending · {e.tone}</p>
         <h1>{e.title}</h1>
+        <EndTitle />
         {[...e.text, ...extra].map((p, i) => <p key={i} className={i === 1 && g.ending === 'bells' ? 'release' : 'prose'}>{p}</p>)}
         {epilogues.length > 0 && (
           <section className="epilogues">
@@ -260,7 +265,7 @@ export function EndingScreen() {
           </section>
         )}
         <p className="muted small">This is one of {count} endings. Your earlier discoveries, allies, items, choices and checks all shaped which one you reached.</p>
-        <div className="row gap wrap"><button className="btn primary" onClick={() => st.go('report')}>See your reports</button><button className="btn ghost" onClick={() => st.go('title')}>Title screen</button></div>
+        <div className="row gap wrap"><button className="btn primary" onClick={() => st.go('report')}>See your reports</button><button className="btn" onClick={() => st.go('achievements')}>Achievements</button><button className="btn ghost" onClick={() => st.go('title')}>Title screen</button></div>
       </div>
     </main>
   );

@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # public URL of the translation proxy (not a secret; the Google key stays on the proxy)
+          VITE_TRANSLATE_ENDPOINT: ${{ vars.TRANSLATE_ENDPOINT }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

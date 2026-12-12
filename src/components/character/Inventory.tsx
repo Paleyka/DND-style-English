@@ -10,6 +10,7 @@ import { LOOT_LABEL, LOOT_TABLES } from '../../engine/loot';
 import { ItemArt } from '../art/ItemIcon';
 import { MinigameView } from '../minigames/Minigames';
 import { resolveLevel } from '../../engine/levels';
+import { bus } from '../../engine/bus';
 
 type Filter = 'all' | 'equipment' | 'consumable' | 'scroll' | 'material' | 'quest';
 const FILTERS: [Filter, string][] = [['all', 'All'], ['equipment', 'Gear'], ['consumable', 'Potions'], ['scroll', 'Scrolls'], ['material', 'Materials'], ['quest', 'Quest']];
@@ -166,6 +167,9 @@ export function CraftView() {
     <div className="craft-run">
       <p><b>Crafting {ITEMS[rec.output.id]?.name}.</b> Build every word correctly to finish the item. (Practice only — this is not added to your language report.)</p>
       <MinigameView ex={ex} level={level} chapter={g.chapter} table={st.teacher.bonusTable} onSubmit={(r) => {
+        // correctly built words count towards The Wordsmith (distinct words only)
+        const at = Date.now();
+        bus.emit(r.items.map((it, i) => ({ id: `wf:craft:${g.startedAt}:${at}:${i}`, type: 'WORD_FORMED' as const, at, playthrough: String(g.startedAt), level, correct: it.correct, key: it.expected?.toLowerCase().trim() })).filter((e) => e.correct && e.key));
         if (r.accuracy >= 0.99) { st.craft(rec.id); setMsg(`You crafted ${ITEMS[rec.output.id]?.name}.`); }
         else setMsg('The workbench jams — the materials are safe. Try again when you are ready.');
         setWorking(null);

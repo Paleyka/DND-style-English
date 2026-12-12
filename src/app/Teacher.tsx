@@ -10,6 +10,8 @@ import { LevelSelector } from '../components/ui/LevelSelector';
 import { LEVEL_LABEL } from '../engine/levels';
 import { LanguageReport } from './Reports';
 import { localize } from '../engine/narrative';
+import { TeacherAchievements } from '../components/achievements/Achievements';
+import { TeacherLexicon } from '../components/lexicon/Lexicon';
 
 const sample: CharacterDef = {
   id: 'my-hero', name: 'New Adventurer', placeholder: true, portraitTint: '#5A3A2A', characterClass: 'Wandering Scribe',
@@ -39,7 +41,7 @@ export function TeacherScreen() {
   const t = st.teacher;
   const g = st.game;
   const [pin, setPin] = useState('');
-  const [tab, setTab] = useState<'config' | 'assess' | 'gm' | 'world' | 'gallery' | 'chars' | 'progress' | 'log'>('config');
+  const [tab, setTab] = useState<'config' | 'assess' | 'gm' | 'world' | 'gallery' | 'chars' | 'progress' | 'lexicon' | 'achievements' | 'log'>('config');
   if (t.pin && !st.teacherUnlocked) {
     return (
       <main className="page-screen"><div className="prose-col">
@@ -50,7 +52,7 @@ export function TeacherScreen() {
       </div></main>
     );
   }
-  const tabs: [typeof tab, string][] = [['config', 'Settings'], ['assess', `Assess${g?.pending.filter((p) => p.teacherScore === undefined).length ? ` (${g.pending.filter((p) => p.teacherScore === undefined).length})` : ''}`], ['gm', 'Game Master'], ['world', 'World state'], ['gallery', 'Challenges'], ['chars', 'Characters'], ['progress', 'Progress'], ['log', 'Log']];
+  const tabs: [typeof tab, string][] = [['config', 'Settings'], ['assess', `Assess${g?.pending.filter((p) => p.teacherScore === undefined).length ? ` (${g.pending.filter((p) => p.teacherScore === undefined).length})` : ''}`], ['gm', 'Game Master'], ['world', 'World state'], ['gallery', 'Challenges'], ['chars', 'Characters'], ['progress', 'Progress'], ['lexicon', 'Lexicon'], ['achievements', 'Achievements'], ['log', 'Log']];
   return (
     <main className="page-screen">
       <div className="wide-col">
@@ -64,6 +66,8 @@ export function TeacherScreen() {
         {tab === 'gallery' && <Gallery />}
         {tab === 'chars' && <Chars />}
         {tab === 'progress' && (g ? <LanguageReport g={g} /> : <p>No game in progress.</p>)}
+        {tab === 'achievements' && <TeacherAchievements />}
+        {tab === 'lexicon' && <TeacherLexicon />}
         {tab === 'log' && (g ? <ol className="log-list">{[...g.log].reverse().slice(0, 200).map((l, i) => <li key={i} className={l.kind}><span className="muted small">{new Date(l.at).toLocaleTimeString()} · {l.kind}</span> {localize(l.text)}</li>)}</ol> : <p>No game in progress.</p>)}
         <button className="btn primary" onClick={() => st.go(g && !g.ending ? 'game' : 'title')}>Back</button>
       </div>
