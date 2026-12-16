@@ -105,7 +105,7 @@ export function deriveEvents(prev: GameState | null, next: GameState, ctx: Deriv
     for (const c of next.checks.slice(p.checks.length)) {
       const b = c.breakdown;
       const probability = successChance(b.dc, b.total, b.mode, { autoNaturals: b.kind === 'attack' });
-      out.push({ ...base, id: `ck:${pid}:${c.at}`, type: 'ABILITY_CHECK_RESOLVED', at: c.at, probability, success: c.success, natural: c.natural, checkKind: b.kind, key: `${next.nodeId}:${c.at}` });
+      out.push({ ...base, id: `ck:${pid}:${c.at}`, type: 'ABILITY_CHECK_RESOLVED', at: c.at, probability, success: c.success, natural: c.natural, checkKind: b.kind, bonus: c.bonus, key: `${next.nodeId}:${c.at}` });
     }
     if (next.checks.length === p.checks.length && next.checks.length) {
       const a = p.checks[p.checks.length - 1]; const c = next.checks[next.checks.length - 1];

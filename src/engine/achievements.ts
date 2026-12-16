@@ -40,6 +40,7 @@ export interface AchEvent {
   success?: boolean;
   natural?: number;
   checkKind?: 'ability' | 'save' | 'attack';
+  bonus?: boolean;               // a bonus roll: counts for dice achievements, not in won/failed check totals
   key?: string;                  // the unique thing (npc id, item id, location id, word…)
   rarity?: string;
   value?: number;                // gauges: gold, slots filled, share of locations…
@@ -314,7 +315,7 @@ export function processEvent(rec: AchRecord, e: AchEvent, env: AchEnv = NO_ENV, 
   }
   if (e.type === 'NPC_INTERACTED') bump('npcs');
   if (e.type === 'ABILITY_CHECK_RESOLVED' || e.type === 'REROLL_RESOLVED') {
-    if (e.type === 'ABILITY_CHECK_RESOLVED') { if (e.success) r.rpg.checksOk++; else r.rpg.checksFail++; if (e.natural === 20) r.rpg.nat20++; if (e.natural === 1) r.rpg.nat1++; }
+    if (e.type === 'ABILITY_CHECK_RESOLVED') { if (!e.bonus) { if (e.success) r.rpg.checksOk++; else r.rpg.checksFail++; } if (e.natural === 20) r.rpg.nat20++; if (e.natural === 1) r.rpg.nat1++; }
     if (e.checkKind === 'save' && e.success) r.rpg.saves++;
   }
   if (e.type === 'COMBAT_RESOLVED' && e.outcome === 'win') r.rpg.wins++;

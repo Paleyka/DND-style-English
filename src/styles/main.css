@@ -1087,3 +1087,7 @@ html[data-motion='reduced'] .reveal { animation: none; }
   background: radial-gradient(closest-side, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0)); opacity: .55; pointer-events: none; }
 .die3d-loading { position: absolute; inset: 22%; border-radius: 50%; border: 3px solid rgba(243, 201, 131, .25); border-top-color: #f3c983; animation: die3d-spin .9s linear infinite; }
 @keyframes die3d-spin { to { transform: rotate(360deg); } }
+
+/* Bonus rolls after exercises */
+.bonus-box { border-color: rgba(201, 128, 88, .55); background: linear-gradient(180deg, rgba(201, 128, 88, .08), transparent 60%); }
+.bonus-kicker { margin: 0 0 .2rem; font-family: var(--f-title); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #d9946a; }

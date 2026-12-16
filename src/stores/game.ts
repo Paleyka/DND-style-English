@@ -69,6 +69,7 @@ interface Actions {
   rollCheck(): void;
   reroll(source: 'inspiration' | 'ward' | 'scroll' | 'dice'): void;
   acceptRoll(): void;
+  skipBonus(): void;
   takeRecovery(): void;
   acceptCondition(): void;
   continueOutcome(): void;
@@ -124,7 +125,13 @@ export const nodeOf = (g: GameState): SceneNode => adventureOf(g).nodes[g.nodeId
 export function specFor(node: SceneNode, kind: Stage['kind']): CheckSpec | undefined {
   if (kind === 'save') return node.save;
   if (kind === 'alt') return node.combat?.alternative.check;
+  if (kind === 'bonus') return node.bonus ? { ability: node.bonus.ability, dc: node.bonus.dc, label: node.bonus.label } : undefined;
   return node.check;
+}
+/** Marks that a scene's bonus roll was taken or skipped, so it is never offered twice. */
+export const bonusKey = (nodeId: string) => `${nodeId}:bonus-offered`;
+export function bonusAvailable(g: GameState, node: SceneNode): boolean {
+  return !!node.bonus && !g.appliedEffects.includes(bonusKey(node.id));
 }
 export function outcomesFor(node: SceneNode, kind: Stage['kind']): { success?: Outcome; failure?: Outcome } {
   if (kind === 'save') return { success: node.save?.success, failure: node.save?.failure };
@@ -416,6 +423,8 @@ export const useGame = create<GameStore>((set, get) => {
       const acc = g.stage.result?.accuracy ?? 1;
       if (node.passMark !== undefined && acc < node.passMark && node.failure) g = applyOutcome(g, node, 'failure', node.failure);
       else g = applyOutcome(g, node, 'success', node.success ?? { text: ['Done.'], next: node.next });
+      // The outcome above is final. A bonus roll may now add to it, never take from it.
+      if (bonusAvailable(g, node)) g = { ...g, stage: { ...g.stage!, kind: 'bonus', step: 'preview', usedItems: [] } };
       setGame(g);
     },
 
@@ -434,7 +443,17 @@ export const useGame = create<GameStore>((set, get) => {
       if (!spec) return;
       const b = breakdownFor(g, get().teacher, node, g.stage)!;
       const roll = rollD20(b.mode);
-      const res = resolveCheck(b, roll, spec.label ?? `${spec.ability} check`);
+      let res = resolveCheck(b, roll, spec.label ?? `${spec.ability} check`);
+      if (g.stage.kind === 'bonus') {
+        res = { ...res, bonus: true };
+        // Free roll: no items or conditions are used up, and it can be taken only once.
+        g = { ...g, appliedEffects: [...g.appliedEffects, bonusKey(node.id)], checks: [...g.checks, res] };
+        get().addRoll({ die: 20, count: roll.dice.length, results: roll.dice, kept: roll.keptIndex, total: res.total, purpose: res.label });
+        g = get().game ? { ...g, diceHistory: get().game!.diceHistory } : g;
+        g.log.push({ at: Date.now(), kind: 'check', text: `${res.label}: rolled ${roll.dice.join(' & ')} → ${res.total} vs DC ${b.dc} — ${res.success ? 'bonus won' : 'no bonus'}.` });
+        setGame({ ...g, stage: { ...g.stage!, step: 'rolled', check: res } });
+        return;
+      }
       for (const id of g.stage.usedItems) { const it = ITEMS[id]; if (it && canUseItem(g, it).ok) g = consumeItem(g, it); }
       const consumed = conditionsConsumedBy(g, spec.ability, DEFS, g.stage!.kind === 'save' ? 'save' : 'ability');
       g = { ...g, conditions: g.conditions.filter((c) => !consumed.includes(c)), preparedBonus: 0 };
@@ -448,7 +467,7 @@ export const useGame = create<GameStore>((set, get) => {
 
     reroll: (source) => {
       let g = get().game;
-      if (!g || !g.stage?.check || g.stage.rerolled || g.stage.check.success) return;
+      if (!g || !g.stage?.check || g.stage.rerolled || g.stage.check.success || g.stage.kind === 'bonus') return;
       if (source === 'inspiration' && g.inspiration <= 0) return;
       if (source === 'ward' && (!(g.inventory.syntax_ward > 0) || g.stage.kind !== 'save')) return;
       if (source === 'scroll' && (!(g.inventory.scroll_of_second_chances > 0) || g.stage.kind === 'save')) return;
@@ -474,6 +493,15 @@ export const useGame = create<GameStore>((set, get) => {
       const node = nodeOf(g);
       const res = g.stage.check;
       const kind = g.stage.kind;
+      if (kind === 'bonus') {
+        const msgs = [...(g.stage.messages ?? [])];
+        if (res.success && node.bonus) {
+          g = apply(g, node.bonus.reward.effects, `${node.id}:bonus`);
+          msgs.push(...node.bonus.reward.text);
+        } else msgs.push('No bonus this time — and nothing lost. Your result above stands.');
+        setGame({ ...g, stage: { ...g.stage!, step: 'outcome', messages: msgs } });
+        return;
+      }
       const spec = specFor(node, kind)!;
       const extra: string[] = [];
       if (res.nat20) {
@@ -501,6 +529,13 @@ export const useGame = create<GameStore>((set, get) => {
         g = applyOutcome(g, node, res.success ? 'success' : 'failure', res.success ? o.success : o.failure, extra);
       }
       setGame(g);
+    },
+
+    skipBonus: () => {
+      const g = get().game;
+      if (!g?.stage || g.stage.kind !== 'bonus' || g.stage.step !== 'preview') return;
+      const node = nodeOf(g);
+      setGame({ ...g, appliedEffects: [...g.appliedEffects, bonusKey(node.id)], stage: { ...g.stage, step: 'outcome' } });
     },
 
     takeRecovery: () => {

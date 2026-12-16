@@ -15,7 +15,7 @@ export function ChapterSummary({ chapter, onContinue }: { chapter: number; onCon
   }
   const vocab = [...new Set(results.flatMap((r) => adv.exercises[r.exerciseId]?.vocabulary ?? []))];
   const grammar = [...new Set(results.filter((r) => r.ability === 'GRM').flatMap((r) => r.skillTags))];
-  const checks = g.checks.filter((c) => g.log.some(() => true)).slice(-40);
+  const checks = g.checks.filter((c) => !c.bonus).slice(-40);
   const open = results.filter((r) => r.provisional || r.assessment === 'teacher');
   return (
     <section className="chapter-summary">

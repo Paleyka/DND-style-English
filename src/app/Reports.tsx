@@ -40,11 +40,13 @@ function minutes(g: GameState) {
 export function AdventureReport({ g }: { g: GameState }) {
   const adv = adventureOf(g);
   const ending = g.ending ? adv.endings[g.ending] : undefined;
-  const ok = g.checks.filter((c) => c.success).length;
+  const main = g.checks.filter((c) => !c.bonus);
+  const bonus = g.checks.filter((c) => c.bonus);
+  const ok = main.filter((c) => c.success).length;
   const saves = g.checks.filter((c) => c.breakdown.kind === 'save');
   const n20 = g.checks.filter((c) => c.nat20).length;
   const n1 = g.checks.filter((c) => c.nat1).length;
-  const avgChance = g.checks.length ? g.checks.reduce((a, c) => a + Math.min(1, Math.max(0, (21 - c.breakdown.dc + c.breakdown.total) / 20)), 0) / g.checks.length : 0;
+  const avgChance = main.length ? main.reduce((a, c) => a + Math.min(1, Math.max(0, (21 - c.breakdown.dc + c.breakdown.total) / 20)), 0) / main.length : 0;
   return (
     <section className="panel report">
       <h2>Adventure report</h2>
@@ -55,7 +57,8 @@ export function AdventureReport({ g }: { g: GameState }) {
         <div><span>Chapter reached</span><strong>{g.chapter} / {adv.chapters.length}</strong></div>
         <div><span>Time played</span><strong>~{minutes(g)} min</strong></div>
         <div><span>XP · Gold</span><strong>{g.xp} · {g.gold}</strong></div>
-        <div><span>Checks won</span><strong>{ok} / {g.checks.length}</strong></div>
+        <div><span>Checks won</span><strong>{ok} / {main.length}</strong></div>
+        <div><span>Bonus rolls won</span><strong>{bonus.filter((c) => c.success).length} / {bonus.length}</strong></div>
         <div><span>Saving throws won</span><strong>{saves.filter((c) => c.success).length} / {saves.length}</strong></div>
         <div><span>Natural 20s · 1s</span><strong>{n20} · {n1}</strong></div>
         <div><span>Average chance shown</span><strong>{pct(avgChance)}</strong></div>

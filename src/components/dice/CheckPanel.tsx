@@ -71,7 +71,7 @@ export function ItemToggles({ g, ability, used, onToggle }: { g: GameState; abil
 
 export type RerollSource = 'inspiration' | 'ward' | 'scroll' | 'dice';
 const TIER_TEXT = { critical: 'Critical success — something extra goes your way.', success: '', partial: 'Partial success — you get part of what you wanted, at a cost.', failure: '', complication: 'Complication — the failure makes things harder.' } as const;
-export function RollResult({ r, canInspire, canWard, canScroll, canDice, tier, onReroll, onAccept, attack }: { r: CheckResult; canInspire?: boolean; canWard?: boolean; canScroll?: boolean; canDice?: boolean; tier?: keyof typeof TIER_TEXT; onReroll?: (s: RerollSource) => void; onAccept: () => void; attack?: boolean }) {
+export function RollResult({ r, canInspire, canWard, canScroll, canDice, tier, onReroll, onAccept, attack, bonus }: { r: CheckResult; bonus?: boolean; canInspire?: boolean; canWard?: boolean; canScroll?: boolean; canDice?: boolean; tier?: keyof typeof TIER_TEXT; onReroll?: (s: RerollSource) => void; onAccept: () => void; attack?: boolean }) {
   const [revealed, setRevealed] = useState(0);
   const b = r.breakdown;
   const done = revealed >= r.dice.length;
@@ -87,9 +87,9 @@ export function RollResult({ r, canInspire, canWard, canScroll, canDice, tier, o
           <p className="equation">
             <span>{r.natural}</span> <small>natural</small> {b.total >= 0 ? '+' : '−'} <span>{Math.abs(b.total)}</span> <small>modifiers</small> = <strong>{r.total}</strong> <small>vs {attack ? 'AC' : 'DC'} {b.dc}</small>
           </p>
-          <div className={`verdict ${r.success ? 'win' : 'lose'}`}>{r.success ? (attack ? 'Hit!' : 'Success') : (attack ? 'Miss' : 'Failure')}{r.nat20 ? ' — natural 20!' : r.nat1 ? ' — natural 1' : ''}{r.rerolled ? ' (rerolled)' : ''}</div>
+          <div className={`verdict ${r.success ? 'win' : 'lose'}`}>{bonus ? (r.success ? 'Bonus won!' : 'No bonus') : r.success ? (attack ? 'Hit!' : 'Success') : (attack ? 'Miss' : 'Failure')}{r.nat20 ? ' — natural 20!' : r.nat1 ? ' — natural 1' : ''}{r.rerolled ? ' (rerolled)' : ''}</div>
           {tier && TIER_TEXT[tier] && <p className={`tier tier-${tier}`}>{TIER_TEXT[tier]}</p>}
-          {!attack && (r.nat20 || r.nat1) && <p className="small muted">House rule: a natural 20 or 1 adds a narrative twist but never changes whether a language answer was right, and never overrides the total on ordinary checks.</p>}
+          {!attack && !bonus && (r.nat20 || r.nat1) && <p className="small muted">House rule: a natural 20 or 1 adds a narrative twist but never changes whether a language answer was right, and never overrides the total on ordinary checks.</p>}
           <div className="row gap">
             {!r.success && !r.rerolled && canInspire && <button className="btn ghost" onClick={() => onReroll?.('inspiration')}>Spend Inspiration — reroll the kept die</button>}
             {!r.success && !r.rerolled && canWard && <button className="btn ghost" onClick={() => onReroll?.('ward')}>Use Syntax Ward — reroll</button>}

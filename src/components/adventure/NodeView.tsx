@@ -77,7 +77,24 @@ export function NodeView() {
         {stage.step === 'feedback' && stage.result && <div className="stage-box"><Feedback r={stage.result} onContinue={st.afterFeedback} cta={spec ? 'See your chances' : 'Continue'} /></div>}
         {stage.step === 'recoveryDone' && stage.recoveryResult && <div className="stage-box"><Feedback r={stage.recoveryResult} onContinue={st.afterFeedback} /></div>}
 
-        {stage.step === 'preview' && spec && (
+        {stage.step === 'preview' && spec && stage.kind === 'bonus' && (
+          <>
+            <div className="stage-box outcome">
+              {stage.messages?.map((m, i) => <p key={i} className="prose"><RichText text={localize(m)} /></p>)}
+            </div>
+            <div className="stage-box check-box bonus-box">
+              <p className="bonus-kicker">Bonus roll · optional</p>
+              <h3>{spec.label}</h3>
+              <p className="small muted">Your answers already decided what happens here. This roll can only add a reward — a low roll costs nothing. Good answers give you a bonus to the roll.</p>
+              <Breakdown b={breakdownFor(g, teacher, node, stage)!} />
+              <div className="row gap">
+                <button className="btn primary big" onClick={st.rollCheck} autoFocus>Roll for a bonus</button>
+                <button className="btn ghost" onClick={st.skipBonus}>Skip</button>
+              </div>
+            </div>
+          </>
+        )}
+        {stage.step === 'preview' && spec && stage.kind !== 'bonus' && (
           <div className="stage-box check-box">
             <h3>{spec.label ?? `${ABILITY_INFO[spec.ability].name} ${stage.kind === 'save' ? 'saving throw' : 'check'}`}</h3>
             {spec.hidden ? <p className="muted">{spec.hiddenReason ?? 'Some things you cannot measure in advance.'}</p> : <Breakdown b={breakdownFor(g, teacher, node, stage)!} />}
@@ -85,7 +102,12 @@ export function NodeView() {
             <button className="btn primary big" onClick={st.rollCheck}>Roll the d20</button>
           </div>
         )}
-        {stage.step === 'rolled' && stage.check && (
+        {stage.step === 'rolled' && stage.check && stage.kind === 'bonus' && (
+          <div className="stage-box bonus-box">
+            <RollResult r={stage.check} onAccept={st.acceptRoll} bonus />
+          </div>
+        )}
+        {stage.step === 'rolled' && stage.check && stage.kind !== 'bonus' && (
           <div className="stage-box">
             <RollResult r={stage.check} canInspire={g.inspiration > 0} canWard={stage.kind === 'save' && spec?.ability === 'GRM' && (g.inventory.syntax_ward ?? 0) > 0}
               canScroll={stage.kind !== 'save' && (g.inventory.scroll_of_second_chances ?? 0) > 0} canDice={canDice}

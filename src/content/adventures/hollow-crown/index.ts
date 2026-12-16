@@ -7,6 +7,7 @@ import { MG_CRAFT } from './craft';
 import { ITEMS } from '../../items';
 import { CH1 } from './chapters/ch1';
 import { LATER_STUB } from './chapters/later_stub';
+import { BONUS_CH1 } from './chapters/ch1_bonus';
 import { withLevels } from './levels';
 import { applyDocLevels } from './levels/docs';
 
@@ -14,6 +15,12 @@ const nodes: Record<string, SceneNode> = {};
 for (const n of [...CH1, ...LATER_STUB]) {
   if (nodes[n.id]) throw new Error(`Duplicate node id ${n.id}`);
   nodes[n.id] = n;
+}
+for (const [id, bonus] of Object.entries(BONUS_CH1)) {
+  const n = nodes[id];
+  if (!n) throw new Error(`Bonus roll for missing node ${id}`);
+  if (n.check || n.combat || !n.exercise) throw new Error(`Bonus roll on ${id}: only exercise-decided scenes take one`);
+  n.bonus = bonus;
 }
 
 export const HOLLOW_CROWN: Adventure = {

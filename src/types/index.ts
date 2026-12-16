@@ -132,6 +132,12 @@ export interface CheckSpec {
   nat1?: Outcome;
 }
 
+/**
+ * A bonus roll after an exercise. The exercise still decides the scene's
+ * outcome; the roll can only add `reward`. Offered once per scene.
+ */
+export interface BonusRoll { ability: AbilityKey; dc: number; label: string; reward: { text: string[]; effects: Effects } }
+
 /** Optional graded outcomes. Success is still decided only by total >= DC. */
 export interface OutcomeTiers {
   critical?: Outcome;             // success AND (natural 20 OR total >= DC + 5)
@@ -329,6 +335,7 @@ export interface SceneNode {
   shop?: string;                  // merchant id available here
   craft?: boolean;                // a workbench: crafting is possible here
   when?: Cond;                    // entry condition (validated by content tests)
+  bonus?: BonusRoll;              // optional d20 roll after the exercise: success adds `reward`, failure costs nothing
   spellOptions?: { spell: string; outcome: Outcome; exercise: string; check: CheckSpec; failure: Outcome }[];
   passMark?: number;              // exercise-only node: accuracy below this → `failure` outcome
   activity?: { kind: 'diceDuel'; opponent: string; rounds?: number };   // non-language mini activity; win → success, loss → failure
@@ -542,6 +549,7 @@ export interface CheckResult {
   nat20: boolean;
   nat1: boolean;
   rerolled?: boolean;
+  bonus?: boolean;                // an optional bonus roll after an exercise (it only adds rewards)
   label: string;
   at: number;
 }
@@ -685,7 +693,7 @@ export interface GameState {
 export interface Stage {
   nodeId: string;
   step: 'text' | 'exercise' | 'feedback' | 'preview' | 'rolled' | 'saveFailed' | 'recovery' | 'recoveryDone' | 'outcome' | 'combat';
-  kind?: 'check' | 'save' | 'alt';
+  kind?: 'check' | 'save' | 'alt' | 'bonus';
   exerciseId?: string;
   result?: ChallengeResult;
   check?: CheckResult;
