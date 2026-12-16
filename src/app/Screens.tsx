@@ -172,6 +172,7 @@ export function SettingsScreen() {
           </label>
           <label className="toggle"><input type="checkbox" checked={s.reducedMotion} onChange={(e) => set({ reducedMotion: e.target.checked })} /><span>Reduce motion (fog, embers, dice tumbling)</span></label>
           <label className="toggle"><input type="checkbox" checked={s.skipDice} onChange={(e) => set({ skipDice: e.target.checked })} /><span>Skip dice animations (show results instantly)</span></label>
+          <label className="toggle"><input type="checkbox" checked={s.dice3d !== false} onChange={(e) => set({ dice3d: e.target.checked })} /><span>3D d20 (turn off on slow or older devices; the flat die is used instead)</span></label>
           <label className="toggle"><input type="checkbox" checked={s.unlimitedReplays} onChange={(e) => set({ unlimitedReplays: e.target.checked })} /><span>Unlimited listening replays (accessibility — overrides any replay limit)</span></label>
         </section>
         <section className="panel">

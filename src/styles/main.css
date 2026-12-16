@@ -1076,3 +1076,14 @@ html[data-motion='reduced'] .reveal { animation: none; }
   .game.no-left.no-right .layout { grid-template-columns: 34px minmax(0, 1fr) 34px; }
 }
 @media (max-width: 900px) { .panel-rail { display: none; } .game.no-left .col-left, .game.no-right .col-right { height: auto; } }
+
+/* 3D d20 */
+.die.die-3d { filter: none; }
+.die.die-3d.tumble, .die.die-3d.done { animation: none; }
+.die.die-3d.selected .die3d-canvas { filter: drop-shadow(0 0 16px rgba(232, 128, 58, .75)); }
+.die3d-canvas { position: absolute; inset: 0; }
+.die3d-canvas { display: block; width: 100%; height: 100%; }
+.die3d-shadow { position: absolute; left: 50%; bottom: 4%; width: 62%; height: 12%; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0)); opacity: .55; pointer-events: none; }
+.die3d-loading { position: absolute; inset: 22%; border-radius: 50%; border: 3px solid rgba(243, 201, 131, .25); border-top-color: #f3c983; animation: die3d-spin .9s linear infinite; }
+@keyframes die3d-spin { to { transform: rotate(360deg); } }

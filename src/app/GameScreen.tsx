@@ -1,3 +1,4 @@
+import { preloadDie3D } from '../components/dice/Die';
 import React, { useEffect, useRef, useState } from 'react';
 import { useGame, adventureOf, type Panel } from '../stores/game';
 import { NodeView } from '../components/adventure/NodeView';
@@ -137,6 +138,12 @@ export function GameScreen() {
   useEffect(() => { setTab('story'); }, [g?.nodeId]);
   // side columns stick right under the top bar, whose height changes when its menu wraps
   const gameRef = useRef<HTMLDivElement>(null);
+  const want3D = useGame((s) => s.settings.dice3d !== false);
+  useEffect(() => {
+    if (!want3D) return;
+    const t = setTimeout(preloadDie3D, 1500);
+    return () => clearTimeout(t);
+  }, [want3D]);
   useEffect(() => {
     const root = gameRef.current; const bar = root?.querySelector<HTMLElement>('.topbar');
     if (!root || !bar) return;

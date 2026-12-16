@@ -10,7 +10,77 @@ import { audio } from '../../utils/audio';
  * are a deterministic sequence derived from the final value, never a second
  * random roll.
  */
-export function Die({ sides, value, rollKey, size = 120, selected, dim, onRevealed }: { sides: DieType; value: number; rollKey: string | number; size?: number; selected?: boolean; dim?: boolean; onRevealed?: () => void }) {
+const loadDie3D = () => import('./Die3D');
+const Die3D = React.lazy(loadDie3D);
+
+let webgl: boolean | null = null;
+/** Whether this browser can draw WebGL at all. Checked once. */
+export function canUse3D(): boolean {
+  if (webgl !== null) return webgl;
+  try {
+    const c = document.createElement('canvas');
+    webgl = !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch { webgl = false; }
+  return webgl;
+}
+
+/** Fetch the 3D die code ahead of the first roll. Safe to call often. */
+export function preloadDie3D() { if (canUse3D()) loadDie3D().catch(() => { /* the SVG die stays */ }); }
+
+class Fallback extends React.Component<{ onError: () => void; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+/**
+ * Renders a die. A d20 is drawn in 3D when the player allows it and the
+ * browser can; any failure (no WebGL, the code fails to load, the GPU drops
+ * the context, nothing appears within a few seconds) falls back to the SVG
+ * die below, which always reports the result.
+ */
+export function Die(props: { sides: DieType; value: number; rollKey: string | number; size?: number; selected?: boolean; dim?: boolean; onRevealed?: () => void }) {
+  const want3D = useGame((s) => s.settings.dice3d !== false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [readyKey, setReadyKey] = useState<string | null>(null);
+  const revealedFor = React.useRef<string | null>(null);
+  const key = String(props.rollKey);
+  const ready = readyKey === key;
+  const use3D = props.sides === 20 && want3D && failed !== key && canUse3D();
+
+  // Watchdog: if the 3D die has not started in 4 s, use the SVG die.
+  useEffect(() => {
+    if (!use3D || ready) return;
+    const t = setTimeout(() => setFailed(key), 4000);
+    return () => clearTimeout(t);
+  }, [use3D, ready, key]);
+
+  const revealOnce = () => { if (revealedFor.current !== key) { revealedFor.current = key; props.onRevealed?.(); } };
+  if (!use3D) return <Die2D {...props} onRevealed={revealOnce} />;
+  return <Die3DShell {...props} onReady={() => setReadyKey(key)} onRevealed={revealOnce} onFail={() => setFailed(key)} />;
+}
+
+function Die3DShell({ value, rollKey, size = 120, selected, dim, onReady, onRevealed, onFail }: { value: number; rollKey: string | number; size?: number; selected?: boolean; dim?: boolean; onReady: () => void; onRevealed: () => void; onFail: () => void }) {
+  const settings = useGame((s) => s.settings);
+  const instant = settings.skipDice || settings.reducedMotion;
+  const [done, setDone] = useState(false);
+  useEffect(() => { setDone(false); if (!instant) audio.dice(1); }, [rollKey, instant]);
+  return (
+    <div className={`die die-20 die-3d ${done ? 'done' : 'tumble'} ${selected ? 'selected' : ''} ${dim ? 'dim' : ''}`} style={{ width: size, height: size }}
+      role="img" aria-label={done ? `d20 shows ${value}` : 'rolling d20'}>
+      <Fallback onError={onFail}>
+        <React.Suspense fallback={<div className="die3d-loading" aria-hidden="true" />}>
+          <Die3D value={value} rollKey={rollKey} size={size} instant={instant} onReady={onReady} onFail={onFail}
+            onRevealed={() => { setDone(true); onRevealed(); }} />
+        </React.Suspense>
+      </Fallback>
+      {done && <span className="sr-only" aria-live="polite">{value}</span>}
+    </div>
+  );
+}
+
+function Die2D({ sides, value, rollKey, size = 120, selected, dim, onRevealed }: { sides: DieType; value: number; rollKey: string | number; size?: number; selected?: boolean; dim?: boolean; onRevealed?: () => void }) {
   const settings = useGame((s) => s.settings);
   const instant = settings.skipDice || settings.reducedMotion;
   const [phase, setPhase] = useState<'tumble' | 'done'>(instant ? 'done' : 'tumble');

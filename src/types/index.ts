@@ -570,6 +570,7 @@ export interface Settings {
   textSize: 'm' | 'l' | 'xl';
   reducedMotion: boolean;
   skipDice: boolean;
+  dice3d?: boolean;               // draw the d20 in 3D when the browser can (default on)
   music: number;
   ambience: number;
   sfx: number;
