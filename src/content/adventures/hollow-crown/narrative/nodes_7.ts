@@ -59,7 +59,7 @@ export const N_NODES_7: NarrativeOverlay = at('adventure/nodes', {
   'bh_negotiate/text/0': ['Brask puts down his bread. At least he is ready to listen.', 'Brask sets down his bread. He is, at least, willing to listen.'],
   'bh_negotiate/check/label': ['Speaking check — persuade a man who is following orders', 'Speaking check — persuade a man who is following orders'],
   'bh_negotiate/check/situational/0/label': ['You know Hale gives passes to helpers', 'You know Hale offers passes to helpers'],
-  'bh_negotiate/check/situational/1/label': ['Word of Record (Oathwarden)', 'Word of Record (Oathwarden)'],
+  'bh_negotiate/check/situational/1/label': ['Word of Record (Knight)', 'Word of Record (Knight)'],
   'bh_negotiate/check/situational/2/label': ['You heard Brask doubting his orders', 'Brask overheard doubting his orders'],
   'bh_negotiate/success/text/0': ['Brask looks at you for a long time. Then he takes out his own book, writes your name in it, and lifts the barrier. “If anyone asks, I’m responsible for you,” he says. “Don’t make me sorry.”', 'Brask studies you for a long moment. Then he takes out his own book, writes your name in it and raises the barrier. “If anybody asks, I’m responsible for you,” he says. “Don’t make me regret it.”'],
   'bh_negotiate/failure/text/0': ['“No,” says Brask, not unkindly, and picks up his bread again. The north road is closed to you — this way, at least.', '“No,” says Brask, not unkindly, and returns to his bread. The north road is closed to you — this way, at least.'],

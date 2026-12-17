@@ -1,3 +1,4 @@
+import { HeroCard, heroArt } from '../art/HeroCard';
 import React from 'react';
 import { useGame, adventureOf, nodeOf, breakdownFor, specFor, MAX_INSPIRATION } from '../../stores/game';
 import { ABILITY_INFO, abilityModifier, fmtMod, levelForXp, nextLevelXp, XP_TABLE } from '../../engine/abilities';
@@ -39,7 +40,7 @@ export function InspirationTokens({ n }: { n: number }) {
 export function CharacterPanel() {
   const g = useGame((s) => s.game)!;
   const open = useGame((s) => s.openPanel);
-  const c = g.character;
+  const c = heroArt(g.character);
   return (
     <aside className="side left" aria-label="Character">
       <div className="who">
@@ -110,11 +111,13 @@ export function WorldPanel() {
 
 export function CharacterSheet() {
   const g = useGame((s) => s.game)!;
-  const c = g.character;
+  const c = heroArt(g.character);
   return (
     <div className="sheet">
       <div className="who big">
-        <Portrait tint={c.portraitTint} seed={seedOf(c.id)} src={c.portrait} focus={c.portraitFocus} label={c.name} size={140} placeholder={c.placeholder} />
+        {c.card
+          ? <HeroCard src={c.card} label={c.name} size={280} />
+          : <Portrait tint={c.portraitTint} seed={seedOf(c.id)} src={c.portrait} focus={c.portraitFocus} label={c.name} size={140} placeholder={c.placeholder} />}
         <div>
           <h2>{c.name}</h2>
           <PlayerTitle />

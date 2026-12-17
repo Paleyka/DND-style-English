@@ -20,6 +20,7 @@ export interface CharacterDef {
   name: string;
   placeholder?: boolean;          // true until the real roster is supplied
   portrait?: string;              // path or data URI; falls back to painted silhouette
+  card?: string;                  // titled hero card, shown as a living portrait
   portraitTint?: string;          // colour used by the placeholder silhouette
   characterClass: string;
   biography: string;
@@ -174,7 +175,7 @@ export interface ErrorItem {
   explanation: string;
 }
 export interface MatchPair { left: string; right: string }
-export interface AudioLine { speaker: string; text: string; pitch?: number; rate?: number; voiceHint?: 'low' | 'high' | 'old' | 'young' }
+export interface AudioLine { speaker: string; text: string; pitch?: number; rate?: number; voiceHint?: 'low' | 'high' | 'old' | 'young'; /** a recorded voice file for this one line */ src?: string }
 export interface RubricCriterion { name: string; descriptors: [string, string, string] } // 0,1,2 points
 
 export interface DocumentDef {
@@ -226,6 +227,8 @@ export interface ExerciseDef {
   instructions: string;           // plain, conventional instructions (revealable)
   documents?: string[];           // documents shown alongside
   audio?: { src?: string; lines: AudioLine[]; title: string };
+  /** 'toefl': a TOEFL-style listening task with 3–4 questions (other reading/listening challenges keep 2). */
+  format?: 'toefl';
   body: ExerciseBody;
   /** Level versions. The base fields are the B1–B2 version; A1–A2 and C1 must each supply their own
    *  narrativeFrame, instructions and body (and documents/vocabulary where used). Rewards, ability,
@@ -339,7 +342,7 @@ export interface SceneNode {
   spellOptions?: { spell: string; outcome: Outcome; exercise: string; check: CheckSpec; failure: Outcome }[];
   passMark?: number;              // exercise-only node: accuracy below this → `failure` outcome
   activity?: { kind: 'diceDuel'; opponent: string; rounds?: number };   // non-language mini activity; win → success, loss → failure
-  hub?: { title: string; spots: { choice: string; x: number; y: number; icon?: string; image?: string }[] };   // village map for hub choices; `image` puts a picture in the spot's medallion
+  hub?: { title: string; map?: string; spots: { choice: string; x: number; y: number; icon?: string; image?: string }[] };   // village map for hub choices; `image` puts a picture in the spot's medallion; with `map` (a picture of the place) x and y are percentages of that picture
 }
 
 export interface NpcDef {

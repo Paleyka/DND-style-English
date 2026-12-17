@@ -53,7 +53,7 @@ export const N_NODES_4: NarrativeOverlay = at('adventure/nodes', {
   'bh_house/choices/chest/label': ['Solve the crossword on the old chest', 'Solve the crossword on the old chest'],
   'bh_house/choices/chest/intent': ['Free activity: the lid opens by itself when every word is right', 'Optional: the lid opens of its own accord when every word is right'],
   'bh_house/choices/survey/label': ['Compare the house with the Crown Survey map', 'Measure the house against the Crown Survey map'],
-  'bh_house/choices/survey/intent': ['Cartographer — when did it leave the map, and who decided?', 'Cartographer — when did it leave the map, and on whose authority?'],
+  'bh_house/choices/survey/intent': ['Survey healer — when did it leave the map, and who decided?', 'Survey healer — when did it leave the map, and on whose authority?'],
   'bh_house/choices/survey/effects/journal': ['Survey ledger, Year 2 after the Winter: “House, Wick Lane — removed by consent of the family.” The ink of the word “consent” is newer than the rest of the page.', 'Survey ledger, Year 2 after the Winter: “House, Wick Lane — removed by consent of the family.” The ink of the word “consent” is fresher than the rest of the page.'],
 
   'bh_letters/title': ['Two Letters to M.', 'Two Letters to M.'],
@@ -109,7 +109,7 @@ export const N_NODES_4: NarrativeOverlay = at('adventure/nodes', {
   'bh_chapel/choices/mark/label': ['Ask Agnes to look at the faint mark in your note', 'Ask Agnes to look at the faint mark in your note'],
   'bh_chapel/choices/mark/intent': ['She has worked with paper for thirty years', 'She has handled paper for thirty years'],
   'bh_chapel/choices/census/label': ['Show Agnes the Graven census page', 'Show Agnes the Graven census page'],
-  'bh_chapel/choices/census/intent': ['Lorekeeper — the chapel stamp is hers, or the stamp of the woman before her', 'Lorekeeper — the chapel stamp is hers, or her predecessor’s'],
+  'bh_chapel/choices/census/intent': ['Scholar — the chapel stamp is hers, or the stamp of the woman before her', 'Scholar — the chapel stamp is hers, or her predecessor’s'],
   'bh_chapel/choices/census/effects/journal': ['Agnes, quietly: “That stamp belonged to my teacher. Once she told me she counted the people of Graven herself, the summer before. Two hundred and twelve. She never said it again.”', 'Agnes, quietly: “That stamp is my teacher’s. She told me once that she had counted Graven herself, the summer before. Two hundred and twelve. She never said it again.”'],
 
   'bh_kinds/title': ['Four Kinds of Memory', 'Four Kinds of Memory'],

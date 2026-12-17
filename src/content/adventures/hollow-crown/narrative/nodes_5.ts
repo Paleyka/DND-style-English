@@ -92,7 +92,7 @@ export const N_NODES_5: NarrativeOverlay = at('adventure/nodes', {
   'bh_alley/choices/favour/intent': ['He wants you to take a message to the mill. That is all.', 'He wants you to carry a message to the mill. Nothing more.'],
   'bh_alley/choices/favour/effects/journal': ['Pell’s “favour”: a sealed message for a woman at the old mill. She read it, looked at you, and said: “If you ever need the mountain road, come back here.”', 'Pell’s “favour”: a sealed message for a woman at the old mill. She read it, looked at you, and said: “If you ever need the mountain road, come back here.”'],
   'bh_alley/choices/lift/label': ['Take Corporal Lisle’s list from his saddlebag', 'Lift Corporal Lisle’s list from his saddlebag'],
-  'bh_alley/choices/lift/intent': ['Moonblade — a list of names is worth reading', 'Moonblade — a list of names is worth reading'],
+  'bh_alley/choices/lift/intent': ['Trickster — a list of names is worth reading', 'Trickster — a list of names is worth reading'],
 
   'bh_eaves/title': ['Behind the Skins', 'Behind the Hides'],
   'bh_eaves/text/0': ['You stand very still. The soldiers do not speak more quietly.', 'You stand perfectly still. The soldiers do not lower their voices.'],

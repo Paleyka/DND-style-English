@@ -383,7 +383,7 @@ function OddOne({ body, hints, done }: P<'oddone'>) {
         return (
           <fieldset key={i} className="q oddone"><legend><span className="qn">{i + 1}</span> Which word does not belong?</legend>
             <div className="tiles">{s.options.map((o, k) => <button key={k} className={`tile ${picks[i].odd === k ? 'on' : ''}`} aria-pressed={picks[i].odd === k} onClick={() => setPicks((p) => p.map((x, j) => (j === i ? { ...x, odd: k } : x)))}>{o}</button>)}</div>
-            <div className="opts">{s.reasons.map((r, k) => deadReasons.includes(k) ? <span key={k} className="opt out"><s>{r}</s></span> : (
+            <div className="opts">{s.reasons.map((r, k) => deadReasons.includes(k) ? <span key={k} className="opt out" aria-disabled="true"><span>{r}</span> <em className="out-tag">ruled out</em></span> : (
               <label key={k} className={`opt ${picks[i].reason === k ? 'on' : ''}`}><input type="radio" name={`odd${i}`} checked={picks[i].reason === k} onChange={() => setPicks((p) => p.map((x, j) => (j === i ? { ...x, reason: k } : x)))} /><span>{r}</span></label>
             ))}</div>
           </fieldset>

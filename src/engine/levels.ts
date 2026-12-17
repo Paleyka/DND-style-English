@@ -207,7 +207,8 @@ export function validateLevels(exercises: Record<string, ExerciseDef>, documents
       if (r.missing) { missing.push({ id: ex.id, level }); continue; }
       const e = r.ex;
       if (level !== 'B1-B2' && e.body.type !== ex.body.type) problems.push(`${ex.id} ${level}: format changed (${ex.body.type} → ${e.body.type})`);
-      if (isReadingChallenge(e) && assessedItems(e) !== 2) problems.push(`${ex.id} ${level}: reading challenge has ${assessedItems(e)} items (must be 2)`);
+      if (isReadingChallenge(e) && e.format === 'toefl' && (assessedItems(e) < 3 || assessedItems(e) > 4)) problems.push(`${ex.id} ${level}: TOEFL-style task has ${assessedItems(e)} items (must be 3–4)`);
+      else if (isReadingChallenge(e) && e.format !== 'toefl' && assessedItems(e) !== 2) problems.push(`${ex.id} ${level}: reading challenge has ${assessedItems(e)} items (must be 2)`);
       for (const q of mcqsOf(e)) {
         const keys = Array.isArray(q.answer) ? q.answer : [q.answer];
         if (keys.some((k) => k < 0 || k >= q.options.length)) problems.push(`${ex.id} ${level}: answer out of range in “${q.prompt.slice(0, 40)}”`);

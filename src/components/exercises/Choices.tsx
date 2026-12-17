@@ -1,4 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useGame } from '../../stores/game';
+import { audio } from '../../utils/audio';
 import type { AudioLine } from '../../types';
 import { arrangeOptions, optionId } from '../../engine/levels';
 
@@ -24,7 +26,7 @@ export function ChoiceList({ qs, seed, picks, onPick, eliminated = {}, name, mul
           <div className="opts">{order[qi].map((oi, pos) => {
             const id = optionId(q.options[oi]);
             const letter = String.fromCharCode(65 + pos);
-            if (eliminated[qi]?.includes(id)) return <span key={id} className="opt out"><s>{letter}. {q.options[oi]}</s></span>;
+            if (eliminated[qi]?.includes(id)) return <span key={id} className="opt out" aria-disabled="true"><span><b className="opt-letter">{letter}.</b> {q.options[oi]}</span> <em className="out-tag">ruled out</em></span>;
             const p = picks[qi];
             const checked = Array.isArray(p) ? p.includes(id) : p === id;
             return (
@@ -40,12 +42,59 @@ export function ChoiceList({ qs, seed, picks, onPick, eliminated = {}, name, mul
   );
 }
 
-/** Listening is switched off in this version: the conversation is printed instead of played. */
+/**
+ * Listening is switched off in this version: the conversation is printed instead of played.
+ * Lines that already have a recorded voice can be played: one by one, or all in order. Their text is
+ * folded away until the student chooses to peek; lines not yet recorded stay printed.
+ */
 export function Transcript({ title, lines }: { title: string; lines: AudioLine[] }) {
+  const voice = useGame((s) => s.settings.voice);
+  const recorded = lines.filter((l) => l.src).length;
+  const [active, setActive] = useState<number | null>(null);
+  const [queue, setQueue] = useState<number[]>([]);
+  const [peek, setPeek] = useState(false);
+  const [played, setPlayed] = useState(false);
+  const el = useRef<HTMLAudioElement | null>(null);
+  const stop = () => { el.current?.pause(); el.current = null; setActive(null); setQueue([]); audio.setDuck(false); };
+  useEffect(() => () => { el.current?.pause(); audio.setDuck(false); }, []);
+  const playFrom = (order: number[]) => {
+    el.current?.pause();
+    const [i, ...rest] = order;
+    if (i === undefined) { stop(); return; }
+    const a = new Audio(lines[i].src!);
+    a.volume = Math.max(0, Math.min(1, voice));
+    a.onended = () => playFrom(rest);
+    a.onerror = () => playFrom(rest);
+    el.current = a; setActive(i); setQueue(rest); setPlayed(true); audio.setDuck(true);
+    a.play().catch(() => stop());
+  };
+  const all = lines.map((l, i) => (l.src ? i : -1)).filter((i) => i >= 0);
+  // The recorded voices start by themselves when the scene opens (and again if the level changes).
+  const voiceKey = all.map((i) => lines[i].src).join('|');
+  useEffect(() => {
+    if (!voiceKey) return;
+    const t = window.setTimeout(() => playFrom(all), 400);
+    return () => { window.clearTimeout(t); el.current?.pause(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voiceKey]);
   return (
     <article className="document doc-scroll transcript" aria-label={title}>
-      <header><h3>{title}</h3><p className="doc-from">What you overhear — printed transcript (listening challenges are switched off in this version)</p></header>
-      {lines.map((l, i) => <p key={i}><b>{l.speaker}:</b> {l.text}</p>)}
+      <header><h3>{title}</h3><p className="doc-from">What you overhear — printed transcript{recorded ? ` · ${recorded} of ${lines.length} lines recorded so far` : ' (listening challenges are switched off in this version)'}</p>
+        {recorded > 0 && <div className="rec-bar">
+          {active === null
+            ? <button className="btn small rec-play" onClick={() => playFrom(all)}>{played ? '↻ Play again' : '▶ Play recorded voices'}</button>
+            : <button className="btn small rec-play" onClick={stop}>■ Stop</button>}
+          <button className="rec-peek" aria-expanded={peek} onClick={() => setPeek((x) => !x)}>{peek ? 'Hide the text' : 'Peek at the text'}</button>
+        </div>}
+      </header>
+      {lines.map((l, i) => (
+        <p key={i} className={active === i ? 'rec-active' : ''}>
+          {l.src && <button className="rec-line" aria-label={`Play ${l.speaker}`} onClick={() => (active === i ? stop() : playFrom([i]))}>{active === i ? '■' : '▶'}</button>}
+          <b>{l.speaker}:</b> {l.src && !peek ? <span className="rec-hidden">{active === i ? 'speaking…' : 'listen'}</span> : l.text}
+        </p>
+      ))}
+
+      {queue.length > 0 && <span className="sr-only">Playing</span>}
     </article>
   );
 }

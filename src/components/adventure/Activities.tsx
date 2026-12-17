@@ -82,19 +82,20 @@ export function HubMap({ node, onPick }: { node: SceneNode; onPick: (c: Choice) 
   const byId = Object.fromEntries((node.choices ?? []).map((c) => [c.id, c]));
   const visitedChoice = (c: Choice) => g.visitedNodes.includes(c.next);
   return (
-    <div className="hub-map" aria-label={`Map of ${node.hub?.title ?? 'the area'}`}>
+    <div className={`hub-map ${node.hub?.map ? 'has-map' : ''}`} aria-label={`Map of ${node.hub?.title ?? 'the area'}`}>
+      {node.hub?.map ? <img className="hub-bg" src={`./assets/${node.hub.map}.webp`} alt="" decoding="async" /> :
       <svg viewBox="0 0 100 80" preserveAspectRatio="none" className="hub-bg" aria-hidden="true">
         <defs><radialGradient id="hubp" cx="50%" cy="45%" r="75%"><stop offset="0" stopColor="#e8d7ad" /><stop offset="1" stopColor="#b8995f" /></radialGradient></defs>
         <rect width="100" height="80" fill="url(#hubp)" />
         <path d="M0 52 C 20 48 35 60 50 55 S 80 50 100 62" stroke="#8a6b3f" strokeWidth="3" fill="none" strokeOpacity=".55" />
         <path d="M50 0 C 48 20 52 35 50 55 C 48 65 52 72 50 80" stroke="#8a6b3f" strokeWidth="2.2" fill="none" strokeOpacity=".5" />
         <path d="M10 30 C 25 38 35 34 50 40 S 75 42 90 66" stroke="#8a6b3f" strokeWidth="1.6" fill="none" strokeDasharray="2 2" strokeOpacity=".6" />
-      </svg>
+      </svg>}
       {spots.map((s) => {
         const c = byId[s.choice];
         if (!c || !evalCond(c.when, g)) return null;
         return (
-          <button key={s.choice} className={`hub-spot ${visitedChoice(c) ? 'seen' : 'new'}`} style={{ left: `${s.x}%`, top: `${(s.y / 80) * 100}%` }} onClick={() => onPick(c)} title={c.intent}>
+          <button key={s.choice} className={`hub-spot ${visitedChoice(c) ? 'seen' : 'new'}`} style={{ left: `${s.x}%`, top: `${node.hub?.map ? s.y : (s.y / 80) * 100}%` }} onClick={() => onPick(c)} title={c.intent}>
             {s.image
               ? <span className="hub-ico hub-thumb" aria-hidden="true"><img src={`./assets/${s.image}.webp`} alt="" decoding="async" /></span>
               : <span className="hub-ico" aria-hidden="true">{ICON[s.icon ?? ''] ?? '•'}</span>}

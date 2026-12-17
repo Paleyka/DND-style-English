@@ -26,7 +26,7 @@ export const N_NODES_2: NarrativeOverlay = at('adventure/nodes', {
   'bh_room7/choices/diary/label': ['“Thomas wrote in his diary that he was coming here. He said you would understand.”', '“Thomas wrote in his diary that he was coming here. He said you would know what that meant.”'],
   'bh_room7/choices/diary/intent': ['The clock diary is a second source', 'The clock diary is an independent source'],
   'bh_room7/choices/window/label': ['Climb in through the window while Elara is in the cellar', 'Climb in through the window while Elara is in the cellar'],
-  'bh_room7/choices/window/intent': ['Moonblade — a job is a job', 'Moonblade — the job is the job'],
+  'bh_room7/choices/window/intent': ['Trickster — a job is a job', 'Trickster — the job is the job'],
   'bh_room7/choices/leave/label': ['Leave it. It is not your business.', 'Leave it. It is none of your business.'],
   'bh_room7/choices/leave/intent': ['Some doors are closed for a reason', 'Some doors are closed for a reason'],
 
@@ -53,7 +53,7 @@ export const N_NODES_2: NarrativeOverlay = at('adventure/nodes', {
   'bh_r7_persuade/text/0': ['You wait until the bar is quiet. Then you speak to Elara in a low voice.', 'You wait until the bar has emptied and speak to Elara in a low voice.'],
   'bh_r7_persuade/check/label': ['Speaking check — persuade her without threats', 'Speaking check — persuade without threatening'],
   'bh_r7_persuade/check/situational/0/label': ['Lysa trusts you', 'Lysa trusts you'],
-  'bh_r7_persuade/check/situational/1/label': ['You have Thomas’s letter (Silvertongue)', 'You carry Thomas’s letter (Silvertongue)'],
+  'bh_r7_persuade/check/situational/1/label': ['You have Thomas’s letter (Storyteller)', 'You carry Thomas’s letter (Storyteller)'],
   'bh_r7_persuade/check/situational/2/label': ['You made a promise to Lysa', 'You promised Lysa'],
   'bh_r7_persuade/success/text/0': ['Elara listens to the end. She does not interrupt. Then she takes off her apron, folds it, and puts it on the bar.', 'Elara hears you out without interrupting. Then she unties her apron, folds it, and lays it on the bar.'],
   'bh_r7_persuade/success/text/1': ['“My grandmother would have liked you,” she says. “Come upstairs. Quietly.”', '“My grandmother would have liked you,” she says. “Come upstairs. Quietly.”'],
@@ -115,8 +115,8 @@ export const N_NODES_2: NarrativeOverlay = at('adventure/nodes', {
   'bh_thomas_choice/choices/lysa/intent': ['It may not work. It may be more important than the testimony.', 'It may not work. It may matter more than the testimony.'],
   'bh_thomas_choice/choices/lysa/effects/journal': ['Lysa came up the back stairs. She looked at Thomas for a long time. “I don’t know your face,” she said. “But I know your hands.” She stayed.', 'Lysa came up the back stairs and looked at Thomas for a long time. “I don’t know your face,” she said. “But I know your hands.” She stayed.'],
   'bh_thomas_choice/choices/job/label': ['Take the ledger page to your client in the capital', 'Take the ledger page to your client in the capital'],
-  'bh_thomas_choice/choices/job/intent': ['Moonblade — the job is done. Elara will not forgive it.', 'Moonblade — the job is done. Elara will not forgive it.'],
+  'bh_thomas_choice/choices/job/intent': ['Trickster — the job is done. Elara will not forgive it.', 'Trickster — the job is done. Elara will not forgive it.'],
   'bh_thomas_choice/choices/keep/label': ['Keep the ledger page — and tell your client nothing', 'Keep the ledger page — and tell your client nothing'],
-  'bh_thomas_choice/choices/keep/intent': ['Moonblade — the client knew your name. That was their mistake.', 'Moonblade — the client knew your name. That was a mistake on their part.'],
+  'bh_thomas_choice/choices/keep/intent': ['Trickster — the client knew your name. That was their mistake.', 'Trickster — the client knew your name. That was a mistake on their part.'],
   'bh_thomas_choice/choices/back/label': ['Go back down to the bar', 'Go back down to the bar'],
 });

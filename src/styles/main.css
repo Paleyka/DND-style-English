@@ -667,7 +667,8 @@ button.tile:hover { filter: brightness(1.07); }
 .det-line { display: flex; flex-wrap: wrap; gap: .2rem; }
 .word { padding: .1em .35em; min-height: 36px; background: transparent; border: 1px solid transparent; border-radius: 4px; font: inherit; color: var(--text); }
 .word:hover { border-color: var(--line); } .word.on { border-color: var(--bad); background: rgba(212, 106, 90, .15); text-decoration: line-through; }
-.opt.out { opacity: .45; padding: .35em .8em; }
+.opt.out { opacity: .45; padding: .35em .8em; cursor: not-allowed; }
+.opt.out .out-tag { font-size: .78em; margin-left: .4em; opacity: .9; }
 /* memory */
 .mem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .45rem; }
 .mem-card { min-height: 72px; padding: .3em; border-radius: var(--r); border: 1px solid var(--gold); background: radial-gradient(circle, #2a2f3d, #12151c); color: var(--gold-hi); font-size: 1.05em; transition: transform .25s, background .25s; }
@@ -1091,3 +1092,32 @@ html[data-motion='reduced'] .reveal { animation: none; }
 /* Bonus rolls after exercises */
 .bonus-box { border-color: rgba(201, 128, 88, .55); background: linear-gradient(180deg, rgba(201, 128, 88, .08), transparent 60%); }
 .bonus-kicker { margin: 0 0 .2rem; font-family: var(--f-title); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #d9946a; }
+
+/* Hero cards (static art) */
+.hero-card { margin: 0; flex: none; aspect-ratio: 536 / 446; overflow: hidden; border-radius: 6px; border: 1px solid rgba(201, 150, 90, .55);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .6); background: #0d0b0a; }
+.hero-card img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+/* Character select with hero cards */
+.char-card .hero-card { margin: 0 auto .4rem; max-width: 100%; }
+
+/* Recorded voice lines inside a printed transcript */
+.transcript .rec-play { margin-top: .4rem; }
+.transcript .rec-line { border: 1px solid rgba(108, 41, 39, .45); background: rgba(108, 41, 39, .08); color: #6c2927; border-radius: 50%; width: 1.7em; height: 1.7em; font-size: .75em; line-height: 1; margin-right: .45em; cursor: pointer; vertical-align: .15em; }
+.transcript .rec-line:hover { background: rgba(108, 41, 39, .18); }
+.transcript p.rec-active { background: rgba(201, 150, 90, .22); border-radius: 4px; box-shadow: 0 0 0 4px rgba(201, 150, 90, .22); }
+.transcript .rec-hidden { font-style: italic; opacity: .55; letter-spacing: .02em; }
+.transcript .rec-bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .4rem; }
+.transcript .rec-bar .rec-play { margin-top: 0; }
+.transcript .rec-peek { background: none; border: 1px solid rgba(108, 41, 39, .5); color: #6c2927; border-radius: 4px; padding: .3em .8em; font: inherit; font-size: .9em; cursor: pointer; }
+.transcript .rec-peek:hover, .transcript .rec-peek[aria-expanded="true"] { background: rgba(108, 41, 39, .1); }
+
+/* Village map drawn as a picture of the place */
+.hub-map.has-map { aspect-ratio: 1122 / 1402; max-height: none; max-width: 680px; border-color: #3a2a18; box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
+.hub-map.has-map .hub-bg { object-fit: cover; }
+.hub-map.has-map .hub-ico.hub-thumb { width: 3.4rem; height: 3.4rem; }
+.hub-map.has-map .hub-label { font-size: .74rem; min-width: 0; max-width: 8.5rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+@media (max-width: 640px) { .hub-map.has-map .hub-ico.hub-thumb { width: 2.3rem; height: 2.3rem; } .hub-map.has-map .hub-label { display: none; } }
+.map-tabs { display: inline-flex; margin-bottom: .6rem; }
+.town-map .hub-spot { cursor: default; }
+.town-map .hub-spot.here .hub-ico { outline: 3px solid #e8b04a; outline-offset: 2px; }
+.map-tabs button { padding: 0 1em; }

@@ -1,3 +1,4 @@
+import { HeroCard } from '../components/art/HeroCard';
 import React, { useState } from 'react';
 import { useGame, adventureOf, allCharacters } from '../stores/game';
 import { SceneArt } from '../components/art/SceneArt';
@@ -78,7 +79,9 @@ export function IntroScreen() {
 export function CharacterCard({ c, onPick, compact }: { c: CharacterDef; onPick?: () => void; compact?: boolean }) {
   return (
     <article className="char-card">
-      <Portrait tint={c.portraitTint} seed={seedOf(c.id)} src={c.portrait} focus={c.portraitFocus} label={c.name} size={compact ? 90 : 130} placeholder={c.placeholder} />
+      {c.card && !compact
+        ? <HeroCard src={c.card} label={c.name} size={300} />
+        : <Portrait tint={c.portraitTint} seed={seedOf(c.id)} src={c.portrait} focus={c.portraitFocus} label={c.name} size={compact ? 90 : 130} placeholder={c.placeholder} />}
       <h2>{c.name}</h2>
       <p className="muted">{c.characterClass}</p>
       {!compact && <p className="small">{c.biography}</p>}
@@ -102,7 +105,7 @@ export function CharacterSelect() {
     <main className="page-screen">
       <div className="wide-col">
         <h1>Choose your adventurer</h1>
-        <p className="notice">The final characters will be supplied later. These three are <b>clearly labelled placeholders</b> with genuinely different play styles: a reader, a talker and a stubborn defender. Teachers can add characters from the Teacher panel.</p>
+        <p className="notice">Six adventurers, each with a different way of playing and different English strengths. Teachers can add characters from the Teacher panel.</p>
         <div className="row gap wrap center level-row"><b>English level:</b> <LevelSelector compact note={false} /></div>
         <div className="char-grid">{chars.map((c) => <CharacterCard key={c.id} c={c} onPick={() => pick(c)} />)}</div>
         <button className="btn ghost" onClick={() => st.go('intro')}>Back</button>

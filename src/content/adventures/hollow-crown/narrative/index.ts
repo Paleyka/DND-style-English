@@ -10,9 +10,11 @@ import { N_NODES_5 } from './nodes_5';
 import { N_NODES_6 } from './nodes_6';
 import { N_NODES_7 } from './nodes_7';
 import { N_BONUS } from './bonus';
+import { N_LISTEN } from './listen';
+import { N_LISTEN2 } from './listen2';
 
 /** A1–A2 and C1 versions of every narrative slot, keyed by stable path ID ([A1–A2, C1]). The authored text is B1–B2. */
 export const NARRATIVE: NarrativeOverlay = {
   ...N_WORLD_PEOPLE, ...N_WORLD_LORE, ...N_ITEMS,
-  ...N_NODES_1, ...N_NODES_2, ...N_NODES_3, ...N_NODES_4, ...N_NODES_5, ...N_NODES_6, ...N_NODES_7, ...N_BONUS,
+  ...N_NODES_1, ...N_NODES_2, ...N_NODES_3, ...N_NODES_4, ...N_NODES_5, ...N_NODES_6, ...N_NODES_7, ...N_BONUS, ...N_LISTEN, ...N_LISTEN2,
 };

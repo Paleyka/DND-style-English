@@ -168,17 +168,7 @@ export function NodeView() {
     const choices = (node.choices ?? []).filter((c) => evalCond(c.when, g) || c.showLocked);
     const shop = node.shop ? adv.shops?.[node.shop] : undefined;
     const insight = hasRouteInsight(g, DEFS);
-    return (
-      <div className="stage-box">
-        {restBox}
-        {(shop || node.craft) && (
-          <div className="row gap wrap trade-row">
-            {shop && <button className="btn" onClick={() => st.openPanel('shop')}>Trade with {adv.npcs[shop.npc] ? npcName(adv.npcs[shop.npc], g) : shop.name}{!evalCond(shop.open, g) ? ' (closed)' : ''}</button>}
-            {node.craft && <button className="btn" onClick={() => st.openPanel('craft')}>Workbench — craft items</button>}
-          </div>
-        )}
-        {node.hub && <HubMap node={node} onPick={(c) => st.choose(c)} />}
-        {choices.length > 0 ? (
+    const choiceList = (
           <div className={`choices ${node.hub ? 'hub-list' : ''}`}>
             {choices.map((c) => {
               const costOk = !c.cost || ((c.cost.gold ?? 0) <= g.gold && (c.cost.mp ?? 0) <= g.mp && (c.cost.items ?? []).every((x) => (g.inventory[x.id] ?? 0) >= (x.qty ?? 1)));
@@ -204,7 +194,18 @@ export function NodeView() {
               );
             })}
           </div>
-        ) : node.next ? <button className="btn primary" onClick={() => st.enterNode(node.next!)} autoFocus>Continue</button> : null}
+    );
+    return (
+      <div className="stage-box">
+        {restBox}
+        {(shop || node.craft) && (
+          <div className="row gap wrap trade-row">
+            {shop && <button className="btn" onClick={() => st.openPanel('shop')}>Trade with {adv.npcs[shop.npc] ? npcName(adv.npcs[shop.npc], g) : shop.name}{!evalCond(shop.open, g) ? ' (closed)' : ''}</button>}
+            {node.craft && <button className="btn" onClick={() => st.openPanel('craft')}>Workbench — craft items</button>}
+          </div>
+        )}
+        {node.hub && <HubMap node={node} onPick={(c) => st.choose(c)} />}
+        {choices.length > 0 ? choiceList : node.next ? <button className="btn primary" onClick={() => st.enterNode(node.next!)} autoFocus>Continue</button> : null}
       </div>
     );
   }

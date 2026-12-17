@@ -1,0 +1,68 @@
+import type { NarrativeOverlay } from '../../../../engine/narrative';
+import { at } from './util';
+
+/** Chapter I: the audio prologue and the "Overhear" listening checks. [A1–A2, C1]. */
+export const N_LISTEN: NarrativeOverlay = at('adventure/nodes', {
+  'bh_prologue/title': ['The Night the Bells Stopped', 'The Night the Bells Fell Silent'],
+  'bh_prologue/text/0': ['You are almost in Blackhollow. The rain stops for a moment. In the quiet, you hear the story of the last three nights — in other people’s voices.', 'On the last mile to Blackhollow the rain relents, and in the hush you hear the last three nights recounted in other people’s voices.'],
+  'bh_prologue/success/text/0': ['Now you understand the main things: a silent bell, a notice that is fading, a crown at dawn on the fifth day — and an old man who is waiting for a stranger.', 'You have the outline of it now: a silent bell, a fading notice, a crown at dawn on the fifth day — and an old man waiting for a stranger.'],
+  'bh_prologue/failure/text/0': ['You do not hear everything in the rain. That is OK. Blackhollow will tell you the rest, one voice at a time.', 'Some of it is lost to the rain. No matter: Blackhollow will supply the rest, one voice at a time.'],
+
+  'bh_open/choices/wick/label': ['Stop and listen to the two men on Wick Lane', 'Stop and listen to the two men arguing on Wick Lane'],
+  'bh_open/choices/wick/intent': ['Listening check — what is their argument really about?', 'Listening check — what are they really arguing about?'],
+  'bh_open/choices/back/label': ['Go to the village square', 'Head for the village square'],
+  'bh_ov_wick/title': ['The House That Is Not There', 'The House That Isn’t There'],
+  'bh_ov_wick/text/0': ['You stop under a wet roof. You are close enough to hear them.', 'You stop beneath a dripping gutter, within earshot.'],
+  'bh_ov_wick/check/label': ['Listening check — follow the argument', 'Listening check — follow the argument'],
+  'bh_ov_wick/success/text/0': ['Wat is sure: last winter a woman lived in the Wick Lane house, with hundreds of books. Her name started with M. And he does not think he forgot her by accident.', 'Wat is adamant: last winter a woman lived in the Wick Lane house among hundreds of books. Her name began with M — and he doubts he forgot it by accident.'],
+  'bh_ov_wick/success/effects/journal': ['Wick Lane: Wat remembers a woman with hundreds of books. Her name started with “M”. He thinks someone wants the village to forget her.', 'Wick Lane: Wat remembers a woman who kept hundreds of books. Her name began with “M”. He suspects someone wants the village to forget her.'],
+  'bh_ov_wick/failure/text/0': ['You hear “a house”, “books” and “forget”. Then Tobin walks into the fence again, says a bad word, and both men go inside.', 'You catch “a house”, “books” and “forget”. Then Tobin walks into the fence again, swears, and both men retreat indoors.'],
+
+  'bh_inn/choices/gossip/label': ['Listen to the people talking at the next table', 'Eavesdrop on the gossip at the next table'],
+  'bh_inn/choices/gossip/intent': ['Listening check — two people are talking about Elara', 'Listening check — two regulars are discussing Elara'],
+  'bh_ov_inn/title': ['Two Loaves of Bread', 'Two Loaves of Bread'],
+  'bh_ov_inn/text/0': ['You sit back with your cup. You stop listening to the noisy room — but not to the next table.', 'You lean back with your cup and let the din of the room wash past you — all but the next table.'],
+  'bh_ov_inn/check/label': ['Listening check — what do they mean?', 'Listening check — what are they insinuating?'],
+  'bh_ov_inn/success/text/0': ['Elara buys bread for two people, the guest book is empty, and the soldier asked about Room Seven two times. Somebody is upstairs — and the soldier thinks so too.', 'Elara buys bread for two, the guest book is empty, and the corporal has twice asked about Room Seven. Somebody is upstairs — and the soldier suspects as much.'],
+  'bh_ov_inn/success/effects/journal': ['The Old Lantern: Elara buys two loaves every day, but nobody is in the guest book. Corporal Lisle asked about Room Seven two times.', 'The Old Lantern: Elara buys two loaves a day, yet no one is in the guest book. Corporal Lisle has asked about Room Seven twice.'],
+  'bh_ov_inn/failure/text/0': ['You hear “bread”, “Room Seven” and “soldier”. Then the dice players shout, and you cannot hear anything more.', 'You catch “bread”, “Room Seven” and “soldier” before a roar from the dice players drowns out the rest.'],
+  'bh_r7_persuade/check/situational/3/label': ['You know about the second loaf of bread', 'You know about the second loaf'],
+
+  'bh_market/choices/whispers/label': ['Listen to the market women talking about Beatrice', 'Listen to the stallholders whispering about Beatrice'],
+  'bh_market/choices/whispers/intent': ['Listening check — what does the market know about the debt?', 'Listening check — what does the market know about the debt?'],
+  'bh_ov_market/title': ['The Debt Nobody Remembers', 'The Debt Nobody Remembers'],
+  'bh_ov_market/text/0': ['You stop at the apple stall. You take a very long time to choose an apple.', 'You stop at the apple stall and take an inordinately long time choosing an apple.'],
+  'bh_ov_market/check/label': ['Listening check — numbers, times and who has what', 'Listening check — figures, dates and who holds what'],
+  'bh_ov_market/success/text/0': ['Forty crowns — and Bessa saw the husband pay it back, years ago. The contract came back three weeks ago. The paper that shows he paid did not.', 'Forty crowns — and Bessa watched the husband repay it years ago. The contract resurfaced three weeks ago; the proof of payment did not.'],
+  'bh_ov_market/success/effects/journal': ['Market talk: Bessa saw Beatrice’s husband pay back the forty crowns years ago. Osric’s contract came back three weeks ago. Beatrice’s receipt did not.', 'Market talk: Bessa saw Beatrice’s husband repay the forty crowns years ago. Osric’s contract resurfaced three weeks ago; Beatrice’s receipt did not.'],
+  'bh_ov_market/failure/text/0': ['You hear “forty”, “three weeks” and “receipt”, but you do not understand how they go together. The apple seller asks, “Are you buying or not?”', 'You catch “forty”, “three weeks” and “receipt”, but not how they connect. The apple seller asks whether you are buying or merely browsing.'],
+  'bh_debt_compromise/check/situational/3/label': ['Someone saw the debt paid', 'A witness saw the debt repaid'],
+
+  'bh_chapel/choices/overhear/label': ['Wait quietly and listen to Agnes', 'Wait quietly and listen to Agnes'],
+  'bh_chapel/choices/overhear/intent': ['Listening check — she is talking to herself', 'Listening check — she is talking to herself'],
+  'bh_ov_agnes/title': ['The Keeper of Names, Alone', 'The Keeper of Names, Alone'],
+  'bh_ov_agnes/text/0': ['Agnes starts copying again. She acts as if you are not there. You do not move.', 'Agnes returns to her copying as though you had left. You keep perfectly still.'],
+  'bh_ov_agnes/check/label': ['Listening check — what is worrying her?', 'Listening check — what is troubling her?'],
+  'bh_ov_agnes/success/text/0': ['The names are fading while Agnes copies them. And there is a note on the side of a page — “Withhold, by request” — with two initials. Agnes knows whose they are, and she is not happy.', 'The names are fading even as Agnes copies them. And in one margin there is a note — “Withhold, by request” — with initials Agnes recognises and wishes she did not.'],
+  'bh_ov_agnes/success/effects/journal': ['Chapel: the names fade while Agnes copies them. A note on the side of a page says “Withhold, by request”, with initials Agnes knows — and does not like.', 'Chapel: names fade as Agnes copies them. A margin note reads “Withhold, by request”, with initials Agnes recognises — and dislikes.'],
+  'bh_ov_agnes/failure/text/0': ['You hear “thirty years”, “lighter” and “initials”. Then Agnes looks up. “Do you need something?”', 'You catch “thirty years”, “lighter” and “initials”. Then Agnes looks up and asks whether she can help you.'],
+  'bh_records/check/situational/0/label': ['You heard Agnes talk about the note on the side of the page', 'You overheard Agnes mention the margin'],
+
+  'bh_well/choices/overhear/label': ['Stay still and listen to Pip and Moll', 'Keep still and listen to Pip and Moll'],
+  'bh_well/choices/overhear/intent': ['Listening check — they are whispering about the well', 'Listening check — they are whispering about the well'],
+  'bh_ov_well/title': ['What the Well Says', 'What the Well Says'],
+  'bh_ov_well/text/0': ['You sit down next to the wall, where the children cannot see you, and wait until they forget you.', 'You crouch by the wall, out of sight, and let the children forget you are there.'],
+  'bh_ov_well/check/label': ['Listening check — the children are whispering', 'Listening check — children’s whispers'],
+  'bh_ov_well/success/text/0': ['The well hums only when it is quiet. Yesterday it hummed a word: “Graven”. Moll asked Sister Agnes about it, and Agnes dropped her pen.', 'The well hums only in silence. Yesterday it hummed a word: “Graven”. When Moll asked Sister Agnes about it, Agnes dropped her pen.'],
+  'bh_ov_well/success/effects/journal': ['The well hums only when nobody talks. Moll heard it say “Graven”. Sister Agnes dropped her pen when Moll asked her about the word.', 'The well hums only when no one speaks. Moll heard it say “Graven” — and Sister Agnes dropped her pen when asked what it meant.'],
+  'bh_ov_well/failure/text/0': ['You hear “humming” and a word like “gravel”. Then Pip sees you, and the two children scream and laugh.', 'You catch “humming” and something like “gravel”. Then Pip spots you, and both children dissolve into shrieks of laughter.'],
+
+  'bh_road/choices/overhear/label': ['Wait and listen to Brask and the man with the cart', 'Hang back and listen to Brask and the carter'],
+  'bh_road/choices/overhear/intent': ['Listening check — what do you need for the road?', 'Listening check — what exactly does the road require?'],
+  'bh_ov_road/title': ['Papers at the Barrier', 'Papers at the Barrier'],
+  'bh_ov_road/text/0': ['A man with a cart is at the barrier before you. You stop a little way back and pretend to fix your boot.', 'A carter has reached the barrier ahead of you. You stop at a distance and make a show of fixing your boot.'],
+  'bh_ov_road/check/label': ['Listening check — rules, papers and hints', 'Listening check — rules, papers and hints'],
+  'bh_ov_road/success/text/0': ['For the road you need a pass from the magistrate, with his name and the date. And the fields? Brask, it seems, does not look at the fields.', 'The road requires a magistrate’s pass, signed and dated. And the fields? Brask, it appears, does not look at the fields.'],
+  'bh_ov_road/success/effects/journal': ['North road: Brask wants a pass from the magistrate, with his name and the date. He will not watch the fields — but the soldiers on the King’s Road will.', 'North road: Brask requires a magistrate’s pass, signed and dated. He will not watch the fields — though the soldiers on the King’s Road will.'],
+  'bh_ov_road/failure/text/0': ['You hear “pass” and “magistrate”. The man turns his horse around, and Brask looks at you.', 'You catch “pass” and “magistrate”. The carter turns his horse round, and Brask glances your way.'],
+});

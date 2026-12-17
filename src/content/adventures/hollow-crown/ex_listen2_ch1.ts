@@ -1,0 +1,78 @@
+import type { ExerciseDef } from '../../../types';
+
+/** Chapter I: four more listening tasks — an announcement, a told tale, a lecture and an overheard conversation —
+ *  with TOEFL-style questions (B1–B2 base; A1–A2 and C1 in levels/listen2_ch1.ts). */
+export const EX_LISTEN2_CH1: ExerciseDef[] = [
+  { id: 'ls_notice', title: "The Magistrate’s Notice", setting: 'book', ability: 'LIST', format: 'toefl', skillTags: ["main purpose","listening for detail","inference","vocabulary in context"],
+    narrativeFrame: "A crowd has gathered in the square. Magistrate Hale stands on the steps of the old well-house with a sheet of paper and reads it aloud.",
+    instructions: "Listen to the announcement, then answer the questions.",
+    audio: { title: "The Magistrate’s Notice", lines: [
+      { speaker: "Hale", text: "People of Blackhollow, your attention, please. By order of this office, the following rules take effect tonight and remain in force until the Final Concordance.", voiceHint: 'low' },
+      { speaker: "Hale", text: "First: a curfew. Since the chapel clock can no longer be trusted, the curfew begins when the lamplighter has finished his round. After that, nobody is to be in the streets without good reason.", voiceHint: 'low' },
+      { speaker: "Beatrice", text: "And what am I supposed to do with a market stall that closes after dark, Magistrate?", voiceHint: 'high' },
+      { speaker: "Hale", text: "You will close it earlier, Mistress Molle. Second: every resident must confirm their name in the chapel register with Sister Agnes by noon tomorrow.", voiceHint: 'low' },
+      { speaker: "Gareth", text: "And if the register doesn’t remember us, sir?", voiceHint: 'low' },
+      { speaker: "Hale", text: "Then Sister Agnes will write you in again, and I will sign it. Third: the soldiers from the capital are guests of this village. They will be treated politely — and they will not search any house without my permission.", voiceHint: 'low' },
+      { speaker: "Hale", text: "Finally, travellers. No one leaves by the north road without a pass from this office. Anyone who assists the office in restoring order will receive one. That is all.", voiceHint: 'low' },
+    ] },
+    body: { type: 'listening', questions: [
+      { skill: "main purpose", prompt: "What is the main purpose of Hale’s speech?", options: ["To announce new rules for the village until the ceremony","To report the results of an investigation","To welcome the soldiers from the capital","To ask for volunteers to repair the chapel clock"], answer: 0, explanation: "“The following rules take effect tonight and remain in force until the Final Concordance.”" },
+      { skill: "detail", prompt: "When does the curfew begin?", options: ["When the lamplighter has finished his round","At nine o’clock by the chapel clock","At sunset","When the soldiers ring a bell"], answer: 0, explanation: "“The curfew begins when the lamplighter has finished his round.”" },
+      { skill: "inference", prompt: "What does Hale’s comment about the soldiers suggest?", options: ["He wants to keep control of the village himself","He is afraid of the soldiers","He invited the soldiers to Blackhollow","He wants villagers to report to the soldiers"], answer: 0, explanation: "“They will not search any house without my permission.”" },
+      { skill: "vocabulary in context", prompt: "The rules “remain in force” until the Final Concordance. What does “remain in force” mean?", options: ["Continue to apply","Become stricter","Need soldiers to check them","Be written down"], answer: 0, explanation: "The rules start tonight and keep applying until the ceremony." },
+    ] } },
+  { id: 'ls_ballad', title: "The Bell That Kept Two Names", setting: 'book', ability: 'LIST', format: 'toefl', skillTags: ["gist","sequence","inference","vocabulary in context"],
+    narrativeFrame: "By the fire, Sorrel Vane the bard puts down the dice and raises a hand for quiet. The whole room turns to listen.",
+    instructions: "Listen to the story, then answer the questions.",
+    audio: { title: "The Bell That Kept Two Names", lines: [
+      { speaker: "Sorrel", text: "Gather round, friends — a short one tonight, I promise. This is the tale of the bell that kept two names.", voiceHint: 'young' },
+      { speaker: "Elara", text: "Not that one again, Sorrel. You’ll frighten the guests.", voiceHint: 'low' },
+      { speaker: "Sorrel", text: "Good guests enjoy a little fear, Elara. Once, in a town much like this one, a girl was born on the night of a great storm, and two families claimed her.", voiceHint: 'young' },
+      { speaker: "Sorrel", text: "One family called her Maren. The other called her Wyn. The bell in the tower was asked to ring her name at the naming feast — but which name?", voiceHint: 'young' },
+      { speaker: "Sorrel", text: "The bell rang Maren for the first family and Wyn for the second, and for a year it rang both. Then one winter morning it cracked down the middle and never rang again.", voiceHint: 'young' },
+      { speaker: "Sorrel", text: "The town argued for forty years about who had broken it. In the end the girl herself, now an old woman, climbed the tower and chose a third name. The bell rang once, clear as ice — and the arguing stopped.", voiceHint: 'young' },
+      { speaker: "Elara", text: "And what was the name?", voiceHint: 'low' },
+      { speaker: "Sorrel", text: "Nobody remembers. That, my friends, is rather the point.", voiceHint: 'young' },
+    ] },
+    body: { type: 'listening', questions: [
+      { skill: "gist", prompt: "What is the story mainly about?", options: ["A bell that could not keep two names for one person","A storm that destroyed a town","A war between two families","A bell-ringer who lost his voice"], answer: 0, explanation: "“The tale of the bell that kept two names.”" },
+      { skill: "sequence", prompt: "What happened after the bell had rung both names for a year?", options: ["It cracked and never rang again","It rang only the name Maren","The town took it down","It rang a third name"], answer: 0, explanation: "“Then one winter morning it cracked down the middle and never rang again.”" },
+      { skill: "inference", prompt: "What does Sorrel mean by “That … is rather the point”?", options: ["What mattered was that she chose, not what she chose","Sorrel has forgotten the ending","The name was too sad to repeat","Nobody in the town could read"], answer: 0, explanation: "The quarrel ended when she chose for herself; the name itself is unimportant." },
+      { skill: "vocabulary in context", prompt: "“Two families claimed her.” Here, “claimed” means…", options: ["said that she belonged to them","shouted at her","looked for her","gave her a present"], answer: 0, explanation: "Each family said she was their child." },
+    ] } },
+  { id: 'ls_lecture', title: "How a Bell Learns to Sing", setting: 'book', ability: 'LIST', format: 'toefl', skillTags: ["main topic","sequence","vocabulary in context","speaker attitude"],
+    narrativeFrame: "Two apprentices from the smithy and a curious farmer have wandered into Fenn’s workshop. Fenn sighs, puts down his tongs and begins to explain.",
+    instructions: "Listen to the short lecture, then answer the questions.",
+    audio: { title: "How a Bell Learns to Sing", lines: [
+      { speaker: "Fenn", text: "Right. Since you’re all standing in my workshop, you might as well learn something. A bell begins as a mould — clay and loam, shaped around a core, and dried for days by the fire.", voiceHint: 'low' },
+      { speaker: "Fenn", text: "Then the metal. Bell bronze is roughly four parts copper to one part tin. More tin, and the bell sings louder but cracks more easily. Less tin, and it lasts for ever but sounds like a cooking pot.", voiceHint: 'low' },
+      { speaker: "Fenn", text: "You pour it all at once — no stopping — and then you wait. A big bell needs a week to cool. Hurry it, and it cracks the first winter.", voiceHint: 'low' },
+      { speaker: "Fenn", text: "When it’s cold, you dig it out and tune it. And here’s the part people don’t expect: you tune a bell from the inside, by shaving thin rings of metal off the inner wall.", voiceHint: 'low' },
+      { speaker: "Fenn", text: "Every bell has more than one note. The strike note is what you hear first. Underneath it there’s the hum note — lower, quieter, and it lasts longest of all. When the big notes fade, the hum is what’s left.", voiceHint: 'low' },
+      { speaker: "Fenn", text: "Now. The Concord bells have something else in the metal — a grey streak that’s neither copper nor tin. Nobody in the guild will tell me what it is. I intend to find out.", voiceHint: 'low' },
+    ] },
+    body: { type: 'listening', questions: [
+      { skill: "main topic", prompt: "What is the lecture mainly about?", options: ["How a bell is made and tuned","Why the Concord bells stopped","How to repair a cracked bell","The history of the bell-makers’ guild"], answer: 0, explanation: "Mould, metal, pouring, cooling, tuning — the whole process." },
+      { skill: "sequence", prompt: "What happens immediately after the metal is poured?", options: ["The bell is left to cool for a long time","The bell is tuned","The mould is made","The bell is rung for the first time"], answer: 0, explanation: "“You pour it all at once … and then you wait. A big bell needs a week to cool.”" },
+      { skill: "vocabulary in context", prompt: "“When the big notes fade, the hum is what’s left.” What does “fade” mean?", options: ["Become gradually quieter","Become louder","Change into another note","Stop suddenly"], answer: 0, explanation: "The strike note dies away slowly; the hum lasts longest." },
+      { skill: "speaker attitude", prompt: "What is Fenn’s attitude to the grey streak in the Concord bells?", options: ["Curious and determined to identify it","Afraid of what it might be","Sure that it is harmless","Proud that he invented it"], answer: 0, explanation: "“Nobody in the guild will tell me what it is. I intend to find out.”" },
+    ] } },
+  { id: 'ls_lantern', title: "The Lantern Path", setting: 'book', ability: 'LIST', format: 'toefl', skillTags: ["purpose","listening for detail","inference","idiom in context"],
+    narrativeFrame: "By the stable door at the end of the alley, Pell is talking to Rowan the bookbinder in a low voice. You keep to the shadows.",
+    instructions: "Listen to the conversation, then answer the questions.",
+    audio: { title: "The Lantern Path", lines: [
+      { speaker: "Pell", text: "You want the lantern path, you pay like everybody else. Two coppers, and you didn’t hear it from me.", voiceHint: 'young' },
+      { speaker: "Rowan", text: "I’m not leaving, Pell. I’m asking for someone else.", voiceHint: 'high' },
+      { speaker: "Pell", text: "Everyone’s asking for someone else. Fine. A lantern chalked on a back gate means the house is safe. You go from gate to gate after the lamplighter’s finished, and the last one is at the edge of the woods.", voiceHint: 'young' },
+      { speaker: "Rowan", text: "And after the woods?", voiceHint: 'high' },
+      { speaker: "Pell", text: "After the woods, somebody finds you. That’s how it works. Oh — and don’t carry anything with your name on it. No letters, no papers, nothing.", voiceHint: 'young' },
+      { speaker: "Rowan", text: "Why not?", voiceHint: 'high' },
+      { speaker: "Pell", text: "Because if the soldiers stop you, a name is the one thing they can put on a list. No name, no list. Two coppers, please.", voiceHint: 'young' },
+    ] },
+    body: { type: 'listening', questions: [
+      { skill: "purpose", prompt: "Why does Rowan talk to Pell?", options: ["To find out how the lantern path works","To sell Pell some books","To report Pell to the soldiers","To ask Pell to leave the village"], answer: 0, explanation: "“You want the lantern path, you pay like everybody else.”" },
+      { skill: "detail", prompt: "What does a lantern chalked on a back gate mean?", options: ["The house is safe","The lamplighter has finished","Soldiers are nearby","The woods are closed"], answer: 0, explanation: "“A lantern chalked on a back gate means the house is safe.”" },
+      { skill: "inference", prompt: "What does Pell mean by “Everyone’s asking for someone else”?", options: ["He suspects Rowan is really asking for himself","He knows many of Rowan’s friends","He is tired of answering questions","He thinks Rowan is lying about the price"], answer: 0, explanation: "Pell does not believe Rowan; people who plan to leave often say they are asking for a friend." },
+      { skill: "idiom in context", prompt: "Pell says, “You didn’t hear it from me.” What does he mean?", options: ["Don’t tell anyone that I told you","I didn’t say it loudly enough","You misheard what I said","I don’t really know the answer"], answer: 0, explanation: "A common way to ask someone to keep your name out of it." },
+    ] } },
+];

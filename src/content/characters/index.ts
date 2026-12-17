@@ -8,12 +8,14 @@ import type { CharacterDef } from '../../types';
  * More characters can be added here or from the Teacher panel (JSON).
  */
 const P = (id: string) => `assets/characters/${id}.webp`;
+/** Hero art from the supplied character sheets: a clean face crop and the titled hero card. */
+const H = (id: string) => `assets/characters/heroes/${id}.webp`;
 
 export const CHARACTERS: CharacterDef[] = [
   {
-    id: 'wren-halloway', name: 'Wren Halloway', race: 'Elf', portrait: P('elf-ranger'), portraitFocus: '50% 18%', portraitTint: '#3d6b5a',
+    id: 'wren-halloway', name: 'Wren Halloway', race: 'Human', portrait: H('wren-halloway-face'), card: H('wren-halloway-card'), portraitFocus: '50% 35%', portraitTint: '#3d6b5a',
     characterClass: 'Pathfinder (ranger)', playstyle: 'Notices what others miss: tracks, sounds, lies in the landscape.',
-    biography: 'Wren grew up on the edge of the Whispering Woods and has spent a century learning which paths are honest. She hears the forest voice more clearly than anyone — which is exactly why she does not trust it.',
+    biography: 'Wren grew up on the edge of the Whispering Woods and has spent half her life learning which paths are honest. She hears the forest voice more clearly than anyone — which is exactly why she does not trust it.',
     hp: 30, mp: 10, ac: 14,
     abilities: { READ: 11, LIST: 16, INF: 15, VOC: 11, GRM: 10, UND: 14, WRT: 10, SPK: 11 },
     proficiencies: ['LIST', 'INF', 'UND'],
@@ -26,8 +28,8 @@ export const CHARACTERS: CharacterDef[] = [
     startingGold: 15, startingInspiration: 1, dialogueTags: ['ranger'], weaponDie: 8,
   },
   {
-    id: 'rowan-merriweather', name: 'Lucan Merriweather', race: 'Human', portrait: P('bard'), portraitFocus: '50% 20%', portraitTint: '#A83224',
-    characterClass: 'Silvertongue (bard-envoy)', playstyle: 'Talks first, fights last. Strong in Speaking and Inference.',
+    id: 'rowan-merriweather', name: 'Lucan Merriweather', race: 'Human', portrait: H('lucan-merriweather-face'), card: H('lucan-merriweather-card'), portraitFocus: '50% 35%', portraitTint: '#A83224',
+    characterClass: 'Storyteller (bard-envoy)', playstyle: 'Talks first, fights last. Strong in Speaking and Inference.',
     biography: 'A travelling singer who has talked his way out of three prisons and into two royal courts. Lucan hears every lie in a room, tells a few of his own, and has never once been on time.',
     hp: 28, mp: 12, ac: 13,
     abilities: { READ: 11, LIST: 15, INF: 14, VOC: 12, GRM: 10, UND: 12, WRT: 10, SPK: 16 },
@@ -41,8 +43,8 @@ export const CHARACTERS: CharacterDef[] = [
     startingGold: 30, startingInspiration: 1, dialogueTags: ['envoy'], weaponDie: 6,
   },
   {
-    id: 'garrick-thorne', name: 'Ser Brannoc Thorne', race: 'Human', portrait: P('knight'), portraitFocus: '50% 16%', portraitTint: '#77766F',
-    characterClass: 'Oathwarden (knight-scribe)', playstyle: 'Hard to hurt, hard to fool. Strong in Understanding, Writing and Grammar.',
+    id: 'garrick-thorne', name: 'Ser Brannoc Thorne', race: 'Human', portrait: H('brannoc-thorne-face'), card: H('brannoc-thorne-card'), portraitFocus: '50% 35%', portraitTint: '#77766F',
+    characterClass: 'Knight (oath-scribe)', playstyle: 'Hard to hurt, hard to fool. Strong in Understanding, Writing and Grammar.',
     biography: 'A knight of a minor house who keeps a careful written record of every promise made to him. Slow to speak, hard to move, impossible to fool twice. He has heard of a knight who never sleeps on a bridge, and would like a word.',
     hp: 36, mp: 8, ac: 15,
     abilities: { READ: 12, LIST: 12, INF: 10, VOC: 11, GRM: 13, UND: 15, WRT: 14, SPK: 12 },
@@ -56,8 +58,8 @@ export const CHARACTERS: CharacterDef[] = [
     startingGold: 20, startingInspiration: 1, dialogueTags: ['warden'], weaponDie: 8,
   },
   {
-    id: 'kit-marrow', name: 'Kit Marrow', race: 'Human', portrait: P('moon-rogue'), portraitFocus: '50% 20%', portraitTint: '#3a3048',
-    characterClass: 'Moonblade (rogue)', playstyle: 'Locks, rooftops and second chances. Strong in Inference and Vocabulary.',
+    id: 'kit-marrow', name: 'Kit Marrow', race: 'Human', portrait: H('kit-marrow-face'), card: H('kit-marrow-card'), portraitFocus: '50% 35%', portraitTint: '#3a3048',
+    characterClass: 'Trickster (rogue)', playstyle: 'Locks, rooftops and second chances. Strong in Inference and Vocabulary.',
     biography: 'Kit was raised by a guild of honest thieves — they stole only lies, they said. Quick-handed and quicker-tongued, Kit carries a moon-silver knife and a list of people who owe favours.',
     hp: 27, mp: 10, ac: 14,
     abilities: { READ: 12, LIST: 13, INF: 16, VOC: 14, GRM: 10, UND: 11, WRT: 10, SPK: 13 },
@@ -71,8 +73,8 @@ export const CHARACTERS: CharacterDef[] = [
     startingGold: 25, startingInspiration: 2, dialogueTags: ['rogue'], weaponDie: 6,
   },
   {
-    id: 'isolde-penmarrow', name: 'Isolde Penmarrow', race: 'Human', portrait: P('star-scholar'), portraitFocus: '50% 18%', portraitTint: '#23454A',
-    characterClass: 'Lorekeeper (scholar-mage)', playstyle: 'Reads everything. Strong in Reading, Vocabulary and Grammar; most mana.',
+    id: 'isolde-penmarrow', name: 'Isolde Penmarrow', race: 'Human', portrait: H('isolde-penmarrow-face'), card: H('isolde-penmarrow-card'), portraitFocus: '50% 35%', portraitTint: '#23454A',
+    characterClass: 'Scholar (lore-mage)', playstyle: 'Reads everything. Strong in Reading, Vocabulary and Grammar; most mana.',
     biography: 'A former archive clerk who left the capital with a satchel of half-translated star charts. Reads faster than she speaks, and trusts ink more than people — which, in Ashenmoor, may be exactly backwards.',
     hp: 26, mp: 16, ac: 12,
     abilities: { READ: 16, LIST: 10, INF: 13, VOC: 15, GRM: 14, UND: 12, WRT: 12, SPK: 8 },
@@ -86,17 +88,18 @@ export const CHARACTERS: CharacterDef[] = [
     startingGold: 15, startingInspiration: 1, dialogueTags: ['scholar'], weaponDie: 6,
   },
   {
-    id: 'ada-fairweather', name: 'Ada Fairweather', race: 'Human', portrait: P('cartographer'), portraitFocus: '50% 18%', portraitTint: '#8a6b4a',
-    characterClass: 'Cartographer (explorer)', playstyle: 'Plans routes, saves time, sees hidden paths. Balanced and careful.',
-    biography: 'Ada maps places that do not want to be mapped. Her brass compass brooch was her mother’s; it points, she swears, at whoever most wants to be understood. She came to Blackhollow because the woods on her map moved.',
+    id: 'ada-fairweather', name: 'Ada Fairweather', race: 'Human', portrait: H('ada-fairweather-face'), card: H('ada-fairweather-card'), portraitFocus: '50% 35%', portraitTint: '#8a6b4a',
+    characterClass: 'Healer (survey field healer)', playstyle: 'Keeps people standing and finds the safe road. Balanced and careful.',
+    biography: 'Ada is the field healer of the Crown Survey — and, since its surveyor fell ill, its mapmaker too. Her brass compass brooch was her mother’s; it points, she swears, at whoever most needs help. She came to Blackhollow because the woods on her map moved.',
     hp: 29, mp: 12, ac: 13,
     abilities: { READ: 14, LIST: 12, INF: 13, VOC: 12, GRM: 11, UND: 15, WRT: 13, SPK: 11 },
     proficiencies: ['UND', 'READ', 'WRT'],
     specialAbilities: [
       { name: 'Surveyor', description: 'Unique approaches: copying old maps, reading the archive index.' },
       { name: 'Compass of Understanding', description: 'Journeys take an hour less; +1 to Understanding.' },
+      { name: 'Field Healer', description: 'Starts with herbal tea and an antidote, and knows the healing Rune of Restoration.' },
     ],
-    startingItems: [{ id: 'compass_of_understanding', qty: 1 }, { id: 'travellers_leather', qty: 1 }, { id: 'potion_restoration', qty: 2 }, { id: 'rations', qty: 2 }, { id: 'blank_parchment', qty: 2 }],
+    startingItems: [{ id: 'compass_of_understanding', qty: 1 }, { id: 'travellers_leather', qty: 1 }, { id: 'potion_restoration', qty: 2 }, { id: 'rations', qty: 2 }, { id: 'herbal_tea', qty: 2 }, { id: 'antidote', qty: 1 }],
     spells: ['eye_of_the_seeker', 'echo_of_the_past', 'rune_of_restoration', 'inkbound_pact'],
     startingGold: 20, startingInspiration: 1, dialogueTags: ['cartographer'], weaponDie: 6,
   },

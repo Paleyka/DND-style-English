@@ -15,3 +15,8 @@ release/
 .env.*
 !.env.example
 server/**/.env
+
+# voice-over working documents (local only)
+docs/*.docx
+docs/voice-lines.json
+docs/listening-chunks.json

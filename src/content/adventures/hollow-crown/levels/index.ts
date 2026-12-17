@@ -4,8 +4,10 @@ import { LV_EX_CH1 } from './ex_ch1';
 import { LV_EX_LATER } from './ex_later';
 import { LV_MG_CH1 } from './mg_ch1';
 import { LV_MG_LATER } from './mg_later';
+import { LV_LISTEN_CH1 } from './listen_ch1';
+import { LV_LISTEN2_CH1 } from './listen2_ch1';
 
-export const LEVEL_MAPS: LevelMap[] = [LV_EX_CH1, LV_EX_LATER, LV_MG_CH1, LV_MG_LATER];
+export const LEVEL_MAPS: LevelMap[] = [LV_EX_CH1, LV_EX_LATER, LV_MG_CH1, LV_MG_LATER, LV_LISTEN_CH1, LV_LISTEN2_CH1];
 
 /** Attaches the A1–A2 and C1 versions to each challenge (same id, shared rewards). */
 export function withLevels(list: ExerciseDef[]): ExerciseDef[] {

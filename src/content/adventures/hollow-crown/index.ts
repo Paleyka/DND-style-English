@@ -2,6 +2,8 @@ import type { Adventure, SceneNode } from '../../../types';
 import { CHAPTERS, LOCATIONS, QUESTS, CLUES, DOCUMENTS, ENDINGS, GLOSSARY, NPCS, FACTIONS, REVELATIONS, MYSTERIES, RUMOURS, SHOPS, ENCOUNTERS, EPILOGUES, GLOSSARY_EXAMPLES } from './world';
 import { EX_CH1 } from './ex_ch1';
 import { EX_LATER } from './ex_later';
+import { EX_LISTEN_CH1 } from './ex_listen_ch1';
+import { EX_LISTEN2_CH1 } from './ex_listen2_ch1';
 import { MINIGAMES } from './minigames';
 import { MG_CRAFT } from './craft';
 import { ITEMS } from '../../items';
@@ -10,6 +12,7 @@ import { LATER_STUB } from './chapters/later_stub';
 import { BONUS_CH1 } from './chapters/ch1_bonus';
 import { withLevels } from './levels';
 import { applyDocLevels } from './levels/docs';
+import { attachRecordings } from '../../voice/recordings';
 
 const nodes: Record<string, SceneNode> = {};
 for (const n of [...CH1, ...LATER_STUB]) {
@@ -28,10 +31,10 @@ export const HOLLOW_CROWN: Adventure = {
   title: 'The Curse of the Hollow Crown',
   subtitle: 'An English Language Adventure',
   defaultLevel: 'B1-B2',
-  start: 'bh_arrival',
+  start: 'bh_prologue',
   chapters: CHAPTERS,
   nodes,
-  exercises: Object.fromEntries(withLevels([...EX_CH1, ...EX_LATER, ...MINIGAMES, MG_CRAFT]).map((e) => [e.id, e])),
+  exercises: Object.fromEntries(attachRecordings(withLevels([...EX_CH1, ...EX_LISTEN_CH1, ...EX_LISTEN2_CH1, ...EX_LATER, ...MINIGAMES, MG_CRAFT])).map((e) => [e.id, e])),
   documents: applyDocLevels(DOCUMENTS),
   npcs: NPCS,
   locations: LOCATIONS,

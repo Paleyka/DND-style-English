@@ -187,7 +187,7 @@ export const N_WORLD_LORE: NarrativeOverlay = {
   // ───────── Playable characters ─────────
   ...at('characters/wren-halloway', {
     playstyle: ['Sees what other people miss: tracks, sounds, lies in the land.', 'Notices what others overlook: tracks, sounds, the lies a landscape tells.'],
-    biography: ['Wren grew up at the edge of the Whispering Woods. For a hundred years she has learned which paths are honest. She hears the forest voice better than anyone — and that is exactly why she does not trust it.', 'Wren grew up on the fringe of the Whispering Woods and has spent a century learning which paths are honest. She hears the forest voice more clearly than anyone — which is precisely why she distrusts it.'],
+    biography: ['Wren grew up at the edge of the Whispering Woods. For half her life she has learned which paths are honest. She hears the forest voice better than anyone — and that is exactly why she does not trust it.', 'Wren grew up on the fringe of the Whispering Woods and has spent half her life learning which paths are honest. She hears the forest voice more clearly than anyone — which is precisely why she distrusts it.'],
     'specialAbilities/0/description': ['Special ways forward: reading tracks in Blackhollow, climbing the castle rock.', 'Unique approaches: reading tracks in Blackhollow, scaling the castle rock.'],
     'specialAbilities/1/description': ['Good at Listening — the best start for audio challenges.', 'Proficient in Listening — the strongest start for audio challenges.'],
   }),
@@ -216,10 +216,11 @@ export const N_WORLD_LORE: NarrativeOverlay = {
     'specialAbilities/1/description': ['Special ways forward with old documents and archives.', 'Unique approaches wherever old documents and archives are involved.'],
   }),
   ...at('characters/ada-fairweather', {
-    playstyle: ['Plans routes, saves time, sees hidden paths. Balanced and careful.', 'Plans routes, saves time, spots hidden paths. Balanced and methodical.'],
-    biography: ['Ada makes maps of places that do not want to be mapped. Her brass compass brooch was her mother’s. She says it points at whoever most wants to be understood. She came to Blackhollow because the woods on her map moved.', 'Ada maps places that would rather not be mapped. Her brass compass brooch was her mother’s; it points, she swears, at whoever most wants to be understood. She came to Blackhollow because the woods on her map moved.'],
+    playstyle: ['Helps people stay well and finds the safe road. Balanced and careful.', 'Keeps the company on its feet and finds the safest road. Balanced and methodical.'],
+    biography: ['Ada is the healer of the Crown Survey team. Now the mapmaker is ill, so she makes the maps too. Her brass compass brooch was her mother’s. She says it points at the person who most needs help. She came to Blackhollow because the woods on her map moved.', 'Ada serves as the Crown Survey’s field healer — and, since its surveyor took ill, as its mapmaker too. Her brass compass brooch was her mother’s; it points, she swears, at whoever most needs help. She came to Blackhollow because the woods on her map moved.'],
     'specialAbilities/0/description': ['Special ways forward: copying old maps, reading the archive index.', 'Unique approaches: copying old maps, reading the archive index.'],
     'specialAbilities/1/description': ['Journeys take an hour less; +1 to Understanding.', 'Journeys take an hour less; +1 to Understanding.'],
+    'specialAbilities/2/description': ['Starts with herbal tea and an antidote, and knows the healing Rune of Restoration.', 'Begins with herbal tea and an antidote, and already knows the healing Rune of Restoration.'],
   }),
 
   // ───────── Spells ─────────

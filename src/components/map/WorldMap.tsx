@@ -1,10 +1,55 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
 import { useGame, adventureOf } from '../../stores/game';
 import { evalCond } from '../../engine/checks';
 import { rng } from '../art/paint';
 
-/** Node-based parchment map. Locations reveal themselves as the story unlocks them. */
+/** The Map panel: the town the hero is in (when it has a map picture), and the kingdom. */
 export function WorldMap() {
+  const g = useGame((s) => s.game)!;
+  const adv = adventureOf(g);
+  const town = Object.values(adv.nodes).find((n) => n.hub?.map && n.location === g.location);
+  const [view, setView] = useState<'town' | 'kingdom'>('town');
+  if (!town) return <KingdomMap />;
+  return (
+    <div>
+      <div className="seg map-tabs" role="tablist">
+        <button role="tab" aria-selected={view === 'town'} className={view === 'town' ? 'on' : ''} onClick={() => setView('town')}>{town.hub!.title}</button>
+        <button role="tab" aria-selected={view === 'kingdom'} className={view === 'kingdom' ? 'on' : ''} onClick={() => setView('kingdom')}>The kingdom</button>
+      </div>
+      {view === 'town' ? <TownMap nodeId={town.id} /> : <KingdomMap />}
+    </div>
+  );
+}
+
+/** The town picture with its places; visited ones are marked. Travelling happens from the square, in the story. */
+function TownMap({ nodeId }: { nodeId: string }) {
+  const g = useGame((s) => s.game)!;
+  const node = adventureOf(g).nodes[nodeId];
+  const byId = Object.fromEntries((node.choices ?? []).map((c) => [c.id, c]));
+  return (
+    <div className="town-map-wrap">
+      <div className="hub-map has-map town-map" role="img" aria-label={`Map of ${node.hub!.title}`}>
+        <img className="hub-bg" src={`./assets/${node.hub!.map}.webp`} alt="" decoding="async" />
+        {node.hub!.spots.map((s) => {
+          const c = byId[s.choice];
+          if (!c) return null;
+          const seen = g.visitedNodes.includes(c.next);
+          const here = g.nodeId === c.next;
+          return (
+            <div key={s.choice} className={`hub-spot ${seen ? 'seen' : 'new'} ${here ? 'here' : ''}`} style={{ left: `${s.x}%`, top: `${s.y}%` }} title={c.intent}>
+              {s.image ? <span className="hub-ico hub-thumb" aria-hidden="true"><img src={`./assets/${s.image}.webp`} alt="" decoding="async" /></span> : <span className="hub-ico" aria-hidden="true">•</span>}
+              <span className="hub-label">{c.label}{here ? ' — you are here' : ''}</span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="muted small">Places with a red ring are still unvisited. To go somewhere, return to the village square.</p>
+    </div>
+  );
+}
+
+/** Node-based parchment map. Locations reveal themselves as the story unlocks them. */
+function KingdomMap() {
   const g = useGame((s) => s.game)!;
   const travel = useGame((s) => s.travel);
   const adv = adventureOf(g);
